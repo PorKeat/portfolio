@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e1512"/>
+      <stop offset="0.6" stop-color="#0b100e"/>
+      <stop offset="1" stop-color="#070a09"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.2" cy="0.15" r="0.6">
+      <stop offset="0" stop-color="#2dd4a7" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#2dd4a7" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#9be7cf" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <rect width="1440" height="900" fill="url(#dots)"/>
+  <rect width="1440" height="900" fill="url(#glow)"/>
+
+  <!-- brand -->
+  <g transform="translate(88,72)">
+    <rect width="46" height="46" rx="12" fill="#2dd4a7"/>
+    <path d="M 13 14 L 25 23 L 13 32 Z" fill="#06231b"/>
+    <circle cx="33" cy="15" r="5" fill="#06231b"/>
+    <text x="62" y="33" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#effbf6" letter-spacing="-0.4">LynxCI</text>
+  </g>
+
+  <text x="88" y="360" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="128" font-weight="700" fill="#f2fbf7" letter-spacing="-5">Ship on</text>
+  <text x="88" y="484" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="128" font-weight="700" fill="#f2fbf7" letter-spacing="-5">your own</text>
+  <text x="88" y="608" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="128" font-weight="700" fill="#2dd4a7" letter-spacing="-5">terms.</text>
+  <text x="92" y="672" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#9fbdb1">A fast, self-hosted CI/CD engine with a</text>
+  <text x="92" y="708" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#9fbdb1">workspace built for humans.</text>
+  <text x="92" y="812" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#7fa294">Go server + agent  ·  Vue 3 workspace  ·  Docker pipelines  ·  SQLite-first</text>
+
+  <!-- pipeline panel -->
+  <g transform="translate(790,150)">
+    <rect x="8" y="12" width="570" height="620" rx="20" fill="#000000" opacity="0.5"/>
+    <rect width="570" height="620" rx="18" fill="#101915" stroke="#24382f" stroke-width="2"/>
+    <!-- header -->
+    <circle cx="34" cy="34" r="6" fill="#2dd4a7"/>
+    <text x="50" y="40" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#d7efe5">PorKeat/portfolio · main</text>
+    <rect x="432" y="18" width="112" height="32" rx="16" fill="#17352b"/>
+    <text x="452" y="40" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#7ef0cc">● running</text>
+    <line x1="0" y1="66" x2="570" y2="66" stroke="#22352d" stroke-width="1.5"/>
+
+    <!-- stages -->
+    <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+      <g transform="translate(24,92)">
+        <circle cx="22" cy="22" r="20" fill="#17352b"/>
+        <path d="M 14 22 L 20 28 L 31 16" fill="none" stroke="#2dd4a7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="56" y="20" font-size="19" font-weight="600" fill="#eafff7">Clone</text>
+        <text x="56" y="40" font-size="15" fill="#7fa294">2.1s</text>
+      </g>
+      <line x1="200" y1="114" x2="236" y2="114" stroke="#2dd4a7" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+      <g transform="translate(244,92)">
+        <circle cx="22" cy="22" r="20" fill="#17352b"/>
+        <path d="M 14 22 L 20 28 L 31 16" fill="none" stroke="#2dd4a7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="56" y="20" font-size="19" font-weight="600" fill="#eafff7">Build</text>
+        <text x="56" y="40" font-size="15" fill="#7fa294">18.4s</text>
+      </g>
+      <line x1="420" y1="114" x2="456" y2="114" stroke="#2dd4a7" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+      <g transform="translate(464,92)">
+        <circle cx="22" cy="22" r="20" fill="#2dd4a7"/>
+        <circle cx="22" cy="22" r="8" fill="#06231b"/>
+        <text x="54" y="20" font-size="19" font-weight="600" fill="#eafff7">Deploy</text>
+        <text x="54" y="40" font-size="15" fill="#2dd4a7">live</text>
+      </g>
+    </g>
+
+    <!-- timeline bars -->
+    <g transform="translate(28,190)">
+      <text x="0" y="0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#7fa294">Pipeline #482 · 46s</text>
+      <rect x="0" y="18" width="200" height="14" rx="7" fill="#1c3a2f"/>
+      <rect x="204" y="18" width="250" height="14" rx="7" fill="#2dd4a7"/>
+      <rect x="458" y="18" width="56" height="14" rx="7" fill="#ffb44a"/>
+      <rect x="0" y="44" width="514" height="3" fill="#1a2c25"/>
+      <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" fill="#5f8577">
+        <text x="0" y="66">0s</text><text x="170" y="66">10s</text><text x="340" y="66">20s</text><text x="490" y="66">46s</text>
+      </g>
+    </g>
+
+    <!-- logs -->
+    <g transform="translate(24,296)">
+      <rect width="522" height="296" rx="12" fill="#0a120f" stroke="#1c2c25" stroke-width="1.5"/>
+      <g font-family="Menlo, Monaco, Courier New, monospace" font-size="16">
+        <text x="22" y="42" fill="#5f8577">$ lynxci run --pipeline deploy</text>
+        <text x="22" y="76" fill="#c9e6db">→ restoring workspace  <tspan fill="#2dd4a7">ok</tspan></text>
+        <text x="22" y="110" fill="#c9e6db">→ pnpm build <tspan fill="#7fa294">(next build, 14 routes)</tspan></text>
+        <text x="22" y="144" fill="#c9e6db">→ docker buildx bake  <tspan fill="#2dd4a7">ok</tspan></text>
+        <text x="22" y="178" fill="#c9e6db">→ helm upgrade portfolio ./charts  <tspan fill="#2dd4a7">ok</tspan></text>
+        <text x="22" y="212" fill="#ffb44a">→ health checks passing 3/3</text>
+        <text x="22" y="246" fill="#7ef0cc">✓ deployed in 46s</text>
+        <text x="22" y="276" fill="#5f8577">artifact: ghcr.io/porkeat/portfolio:482</text>
+      </g>
+    </g>
+  </g>
+</svg>

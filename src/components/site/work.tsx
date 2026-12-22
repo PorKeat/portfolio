@@ -1,0 +1,356 @@
+"use client";
+
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import Image from "next/image";
+import { ArrowUpRight, ExternalLink, Star } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { github, repoStats } from "@/data/github";
+import {
+  earlierProjects,
+  projectFilters,
+  projects,
+  type Project,
+  type ProjectCategory,
+} from "@/data/projects";
+import { site } from "@/data/site";
+import { GitHubIcon } from "./icons";
+import { Reveal } from "./reveal";
+
+gsap.registerPlugin(ScrollTrigger);
+
+type Filter = "all" | ProjectCategory;
+
+const cardStyle: CSSProperties = {
+  ["--spotlight-card-surface" as string]: "#131418",
+  ["--spotlight-card-border" as string]: "rgba(241, 238, 231, 0.09)",
+  ["--spotlight-card-shadow" as string]: "none",
+};
+
+function ProjectCard({
+  project,
+  index,
+  onOpen,
+}: {
+  project: Project;
+  index: number;
+  onOpen: (project: Project) => void;
+}) {
+  const stats = repoStats(project.repoName.split("/")[1] ?? project.slug);
+  const reversed = index % 2 === 1;
+
+  return (
+    <SpotlightCard
+      theme="dark"
+      spotlightColor={project.accent}
+      spotlightSize={520}
+      intensity={0.14}
+      softness={0.78}
+      borderGlow={0.4}
+      proximity={120}
+      smoothing={0.25}
+      style={cardStyle}
+      className="!p-5 sm:!p-7 lg:!p-9"
+    >
+      <article className="grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
+        {/* media */}
+        <div className={`lg:col-span-7 ${reversed ? "lg:order-2" : "lg:order-1"}`}>
+          <button
+            type="button"
+            onClick={() => onOpen(project)}
+            className="group relative block w-full cursor-pointer text-left"
+            aria-label={`Open case study for ${project.name}`}
+          >
+            <div className="browser-frame">
+              <div className="browser-bar flex h-9 items-center gap-2 px-4">
+                <span className="flex gap-1.5" aria-hidden="true">
+                  <span className="size-2 rounded-full bg-white/15" />
+                  <span className="size-2 rounded-full bg-white/15" />
+                  <span className="size-2 rounded-full bg-white/15" />
+                </span>
+                <span className="mx-auto max-w-[70%] flex-1 truncate rounded-md bg-black/25 px-3 py-1 text-center font-mono text-[11.5px] text-paper/55">
+                  {project.repoName}
+                </span>
+                <span className="hidden text-[11.5px] tabular-nums text-paper/55 sm:inline">
+                  {project.year}
+                </span>
+              </div>
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0b0c10]">
+                <Image
+                  src={project.image}
+                  alt={project.imageAlt}
+                  fill
+                  sizes="(min-width: 1024px) 56vw, 92vw"
+                  className="object-cover object-top transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                />
+                <span
+                  className="pointer-events-none absolute inset-0 bg-[#05060a]/0 transition-colors duration-500 group-hover:bg-[#05060a]/20"
+                  aria-hidden="true"
+                />
+                <span className="pointer-events-none absolute bottom-4 left-4 inline-flex translate-y-2 items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-[13px] font-semibold text-ink opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                  Open case study
+                  <ArrowUpRight className="size-3.5" />
+                </span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        {/* copy */}
+        <div className={`lg:col-span-5 ${reversed ? "lg:order-1" : "lg:order-2"}`}>
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-medium text-paper/60">
+            <span className="inline-flex items-center gap-2">
+              <span
+                className="size-1.5 rounded-full"
+                style={{ background: project.accent }}
+                aria-hidden="true"
+              />
+              {project.kind}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{project.year}</span>
+            {stats && stats.stars > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Star className="size-3.5 fill-current" style={{ color: project.accent }} />
+                  {stats.stars}
+                </span>
+              </>
+            )}
+          </p>
+
+          <h3 className="display-face mt-3 text-[clamp(38px,3.8vw,58px)] text-paper">
+            <button
+              type="button"
+              onClick={() => onOpen(project)}
+              className="cursor-pointer text-left transition-colors hover:text-brand"
+            >
+              {project.name}
+            </button>
+          </h3>
+          <p className="mt-2 text-[18px] font-medium leading-snug text-paper/90 sm:text-[19px]">
+            {project.tagline}
+          </p>
+          <p className="mt-3.5 text-[15px] leading-[1.65] text-paper/65">{project.summary}</p>
+
+          <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Tech stack">
+            {project.stack.slice(0, 6).map((tool) => (
+              <li
+                key={tool}
+                className="rounded-full border border-paper/14 px-2.5 py-1 text-[12px] font-medium text-paper/70"
+              >
+                {tool}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => onOpen(project)}
+              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-paper px-5 text-[14px] font-semibold text-ink transition-colors hover:bg-brand hover:text-brand-ink"
+            >
+              Case study
+              <ArrowUpRight className="size-4" />
+            </button>
+            {project.live && (
+              <a
+                href={project.live}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-paper/22 px-5 text-[14px] font-medium text-paper transition-colors hover:border-paper hover:bg-paper/10"
+              >
+                Live site
+                <ExternalLink className="size-3.5" />
+              </a>
+            )}
+            <a
+              href={project.repo}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-11 items-center gap-2 rounded-full px-3 text-[14px] font-medium text-paper/65 transition-colors hover:text-paper"
+              aria-label={`${project.name} source code on GitHub`}
+            >
+              <GitHubIcon className="size-4" />
+              Source
+            </a>
+          </div>
+        </div>
+      </article>
+    </SpotlightCard>
+  );
+}
+
+export function Work() {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [active, setActive] = useState<Project | null>(null);
+
+  const filtered = useMemo(
+    () => (filter === "all" ? projects : projects.filter((p) => p.category === filter)),
+    [filter],
+  );
+
+  useEffect(() => {
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 420);
+    return () => window.clearTimeout(id);
+  }, [filter]);
+
+  return (
+    <section id="work" className="field-ink section-pad relative">
+      <div className="frame">
+        <Reveal className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <h2 className="display-face text-[clamp(50px,7vw,108px)] text-paper">
+              Selected work
+            </h2>
+          </div>
+          <div className="lg:col-span-5 lg:pb-2">
+            <p className="max-w-[46ch] text-[16px] leading-[1.65] text-paper/70">
+              Six builds from 2026 — desktop platforms, CI engines and products, each designed,
+              engineered and shipped end to end.
+            </p>
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-paper underline decoration-brand decoration-2 underline-offset-[5px] transition-colors hover:text-brand"
+            >
+              All {github.totals.repos} repositories on GitHub
+              <ArrowUpRight className="size-4" />
+            </a>
+          </div>
+        </Reveal>
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 lg:mt-12">
+          <Tabs value={filter} onValueChange={(value) => setFilter(value as Filter)} className="max-w-full">
+            <TabsList className="h-auto max-w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-full border border-paper/15 bg-transparent p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {projectFilters.map((item) => (
+                <TabsTrigger
+                  key={item.value}
+                  value={item.value}
+                  className="h-9 flex-none rounded-full px-4 text-[13.5px] font-medium text-paper/65 transition-colors after:hidden hover:text-paper data-active:bg-paper data-active:text-ink"
+                >
+                  {item.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <p className="hidden text-[13px] tabular-nums text-dark-muted sm:block" aria-live="polite">
+            Showing {filtered.length} of {projects.length} projects
+          </p>
+        </div>
+
+        <div className="mt-10 space-y-6 lg:mt-12 lg:space-y-8">
+          {filtered.map((project, index) => (
+            <Reveal key={`${filter}-${project.slug}`} y={38} duration={1} start="top 92%">
+              <ProjectCard project={project} index={index} onOpen={setActive} />
+            </Reveal>
+          ))}
+        </div>
+
+        {/* Earlier work */}
+        <Reveal className="mt-20 lg:mt-28" stagger={0.08}>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h3 className="display-face text-[clamp(32px,3.6vw,50px)] text-paper">Earlier work</h3>
+            <p className="text-[14px] text-dark-muted">2024 — 2026 · ISTAD &amp; SETEC foundations</p>
+          </div>
+          <div className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
+            {earlierProjects.map((item) => (
+              <article key={item.name}>
+                <p className="font-display text-[24px] leading-none text-brand">{item.year}</p>
+                <h4 className="mt-3 text-[19px] font-semibold tracking-[-0.01em] text-paper">
+                  {item.name}
+                </h4>
+                <p className="mt-1 text-[13.5px] text-paper/60">{item.kind}</p>
+                <p className="mt-3 text-[14.5px] leading-[1.65] text-paper/70">{item.blurb}</p>
+              </article>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+
+      {/* Case study dialog */}
+      <Dialog open={active !== null} onOpenChange={(open) => !open && setActive(null)}>
+        <DialogContent className="max-h-[90svh] gap-0 overflow-y-auto rounded-2xl bg-paper p-0 text-ink ring-0 [&_[data-slot=dialog-close]]:top-3 [&_[data-slot=dialog-close]]:right-3 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:bg-ink [&_[data-slot=dialog-close]]:text-paper [&_[data-slot=dialog-close]]:hover:bg-brand [&_[data-slot=dialog-close]]:hover:text-brand-ink sm:max-w-2xl">
+          {active && (
+            <>
+              <div className="relative aspect-[16/8.6] w-full overflow-hidden bg-ink">
+                <Image
+                  src={active.image}
+                  alt={active.imageAlt}
+                  fill
+                  sizes="(min-width: 640px) 672px, 100vw"
+                  className="object-cover object-top"
+                />
+              </div>
+              <div className="p-6 sm:p-8">
+                <p className="text-[13px] font-medium text-brand">
+                  {active.kind} · {active.year}
+                </p>
+                <DialogTitle className="display-face mt-2 text-[clamp(36px,5vw,54px)] leading-[0.9]">
+                  {active.name}
+                </DialogTitle>
+                <DialogDescription className="mt-3 text-[16px] font-medium leading-snug text-ink/85">
+                  {active.tagline}
+                </DialogDescription>
+                <p className="mt-4 text-[15px] leading-[1.7] text-ink/80">{active.description}</p>
+
+                <h4 className="mt-6 text-[15px] font-semibold">What stands out</h4>
+                <ul className="mt-3 space-y-2.5">
+                  {active.highlights.map((highlight) => (
+                    <li key={highlight} className="flex gap-3 text-[14.5px] leading-[1.65] text-ink/80">
+                      <span
+                        className="mt-[8px] size-1.5 shrink-0 rounded-full"
+                        style={{ background: active.accent }}
+                        aria-hidden="true"
+                      />
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Tech stack">
+                  {active.stack.map((tool) => (
+                    <li
+                      key={tool}
+                      className="rounded-full border border-ink/15 px-3 py-1 text-[12.5px] font-medium text-ink/75"
+                    >
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-7 flex flex-wrap gap-3">
+                  {active.live && (
+                    <a
+                      href={active.live}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-paper transition-colors hover:bg-brand hover:text-brand-ink"
+                    >
+                      Open live site
+                      <ArrowUpRight className="size-4" />
+                    </a>
+                  )}
+                  <a
+                    href={active.repo}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-11 items-center gap-2 rounded-full border border-ink/20 px-5 text-[14px] font-medium text-ink transition-colors hover:bg-ink hover:text-paper"
+                  >
+                    <GitHubIcon className="size-4" />
+                    View source on GitHub
+                  </a>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}

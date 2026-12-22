@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254">
+  <defs>
+    <linearGradient id="shell" x1="617" y1="460" x2="617" y2="756" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#31353F"/>
+      <stop offset="0.45" stop-color="#1B1D23"/>
+      <stop offset="1" stop-color="#0D0E12"/>
+    </linearGradient>
+    <linearGradient id="bridge" x1="590" y1="464" x2="650" y2="558" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#454B58"/>
+      <stop offset="0.5" stop-color="#262A32"/>
+      <stop offset="1" stop-color="#15171C"/>
+    </linearGradient>
+    <linearGradient id="cheekL" x1="444" y1="494" x2="560" y2="572" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#343945"/>
+      <stop offset="1" stop-color="#20232A"/>
+    </linearGradient>
+    <linearGradient id="cheekR" x1="790" y1="500" x2="660" y2="574" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#20232A"/>
+      <stop offset="1" stop-color="#101216"/>
+    </linearGradient>
+    <linearGradient id="lowL" x1="440" y1="560" x2="560" y2="670" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A2E37"/>
+      <stop offset="1" stop-color="#14161B"/>
+    </linearGradient>
+    <linearGradient id="lowR" x1="800" y1="560" x2="690" y2="670" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#181A20"/>
+      <stop offset="1" stop-color="#0A0B0E"/>
+    </linearGradient>
+    <linearGradient id="chinL" x1="548" y1="600" x2="600" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3A3F4B"/>
+      <stop offset="1" stop-color="#191C22"/>
+    </linearGradient>
+    <linearGradient id="chinR" x1="686" y1="600" x2="630" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22252D"/>
+      <stop offset="1" stop-color="#0B0C0F"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C9D1DE" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#C9D1DE" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="450" y1="0" x2="785" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF8A4C"/>
+      <stop offset="0.5" stop-color="#FF4A1C"/>
+      <stop offset="1" stop-color="#FF8A4C"/>
+    </linearGradient>
+    <filter id="blur8" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="maskClip">
+      <path d="M 444,514 L 502,493 L 560,475 L 596,463 L 638,463 L 676,475 L 732,493 L 790,514 L 800,532 L 804,560 L 798,592 L 782,623 L 757,655 L 724,689 L 684,721 L 649,745 L 617,755 L 586,745 L 550,721 L 510,689 L 477,655 L 452,623 L 436,592 L 430,560 L 434,532 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- cast shadow on skin / neck -->
+  <path d="M 444,520 L 502,500 L 560,482 L 596,470 L 638,470 L 676,482 L 732,500 L 790,520 L 800,540 L 806,570 L 800,602 L 784,634 L 759,666 L 726,700 L 686,732 L 651,757 L 617,768 L 584,757 L 548,732 L 508,700 L 475,666 L 450,634 L 434,602 L 427,570 L 432,540 Z"
+        fill="#1a0f0a" opacity="0.42" filter="url(#blur8)"/>
+
+  <!-- side temple arms to the ears -->
+  <g stroke="#06070A" stroke-width="4" stroke-linejoin="round">
+    <path d="M 436,530 L 420,512 L 404,518 L 397,546 L 410,566 L 431,560 Z" fill="#15171C"/>
+    <path d="M 798,530 L 814,512 L 830,518 L 837,546 L 824,566 L 803,560 Z" fill="#101216"/>
+    <path d="M 420,512 L 404,518 L 401,532 L 414,536 Z" fill="#3B414E" stroke="none" opacity="0.8"/>
+  </g>
+
+  <!-- main shell -->
+  <path d="M 444,514 L 502,493 L 560,475 L 596,463 L 638,463 L 676,475 L 732,493 L 790,514 L 800,532 L 804,560 L 798,592 L 782,623 L 757,655 L 724,689 L 684,721 L 649,745 L 617,755 L 586,745 L 550,721 L 510,689 L 477,655 L 452,623 L 436,592 L 430,560 L 434,532 Z"
+        fill="url(#shell)"/>
+
+  <g clip-path="url(#maskClip)">
+    <!-- upper cheek facets -->
+    <path d="M 444,514 L 502,493 L 560,475 L 596,463 L 584,492 L 583,541 L 540,570 L 470,560 L 431,552 L 432,534 Z" fill="url(#cheekL)"/>
+    <path d="M 790,514 L 732,493 L 676,475 L 638,463 L 651,492 L 651,541 L 694,570 L 764,560 L 803,552 L 802,534 Z" fill="url(#cheekR)"/>
+
+    <!-- nose bridge plate -->
+    <path d="M 596,463 L 638,463 L 652,492 L 651,541 L 632,557 L 602,557 L 583,541 L 584,492 Z" fill="url(#bridge)"/>
+
+    <!-- lower cheek facets -->
+    <path d="M 431,552 L 470,560 L 540,570 L 549,606 L 534,640 L 510,689 L 477,655 L 452,623 L 436,592 L 428,566 Z" fill="url(#lowL)"/>
+    <path d="M 803,552 L 764,560 L 694,570 L 685,606 L 700,640 L 724,689 L 757,655 L 782,623 L 798,592 L 806,566 Z" fill="url(#lowR)"/>
+
+    <!-- chin plate -->
+    <path d="M 549,606 L 617,598 L 617,755 L 586,745 L 550,721 L 572,700 L 534,640 Z" fill="url(#chinL)"/>
+    <path d="M 617,598 L 685,606 L 700,640 L 662,700 L 684,721 L 649,745 L 617,755 Z" fill="url(#chinR)"/>
+
+    <!-- rim light along lower-left jaw -->
+    <path d="M 436,592 L 452,623 L 477,655 L 510,689 L 550,721 L 586,745 L 617,755 L 617,741 L 590,733 L 556,711 L 518,680 L 487,648 L 463,618 L 448,588 Z" fill="#4B5364" opacity="0.75"/>
+    <!-- rim on right top edge -->
+    <path d="M 676,475 L 732,493 L 790,514 L 797,527 L 734,506 L 680,489 Z" fill="#3A404D" opacity="0.55"/>
+
+    <!-- specular sheen: left cheek -->
+    <path d="M 462,523 L 530,499 L 556,514 L 492,540 Z" fill="url(#sheen)" opacity="0.5"/>
+    <path d="M 500,545 L 552,529 L 562,548 L 516,562 Z" fill="#AEB7C6" opacity="0.16"/>
+    <!-- bridge highlight -->
+    <path d="M 604,468 L 624,468 L 630,522 L 616,548 L 604,522 Z" fill="#8E99AA" opacity="0.22"/>
+    <path d="M 611,472 L 617,472 L 614,522 L 608,518 Z" fill="#E4E9F1" opacity="0.55"/>
+    <!-- lower-left facet sheen -->
+    <path d="M 450,572 L 498,582 L 512,600 L 462,592 Z" fill="#8E99AA" opacity="0.18"/>
+    <!-- chin plate sheen -->
+    <path d="M 560,612 L 610,606 L 606,646 L 574,690 L 550,642 Z" fill="#AEB7C6" opacity="0.14"/>
+
+    <!-- facet seams -->
+    <g fill="none" stroke="#06070A" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 583,541 L 602,557 L 617,562 L 632,557 L 651,541" stroke-width="3.2"/>
+      <path d="M 431,552 L 470,560 L 540,570 L 549,606" stroke-width="2.6" opacity="0.85"/>
+      <path d="M 803,552 L 764,560 L 694,570 L 685,606" stroke-width="2.6" opacity="0.85"/>
+      <path d="M 549,606 L 534,640 L 572,700 L 594,745" stroke-width="2.6" opacity="0.9"/>
+      <path d="M 685,606 L 700,640 L 662,700 L 640,745" stroke-width="2.6" opacity="0.9"/>
+      <path d="M 549,606 L 617,598 L 685,606" stroke-width="2.6" opacity="0.9"/>
+      <path d="M 617,562 L 617,598" stroke-width="2.4" opacity="0.8"/>
+      <path d="M 617,606 L 617,753" stroke-width="2.8" opacity="0.9"/>
+    </g>
+
+    <!-- crisp edge highlights -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M 450,515 L 502,495 L 560,477 L 595,465" stroke="#8892A2" stroke-width="2.2" opacity="0.85"/>
+      <path d="M 641,466 L 676,477 L 731,495 L 786,515" stroke="#5E6676" stroke-width="2" opacity="0.8"/>
+      <path d="M 584,493 L 583,538" stroke="#9AA5B5" stroke-width="1.8" opacity="0.55"/>
+    </g>
+
+    <!-- respiration vent slits, left cheek -->
+    <g stroke-linecap="round" fill="none">
+      <path d="M 470,617 L 508,630" stroke="#050609" stroke-width="7"/>
+      <path d="M 480,638 L 516,650" stroke="#050609" stroke-width="7"/>
+      <path d="M 494,659 L 524,669" stroke="#050609" stroke-width="7"/>
+      <path d="M 470,620.5 L 506,633" stroke="#FF6A35" stroke-width="1.7" opacity="0.75"/>
+      <path d="M 480,641.5 L 514,653" stroke="#FF6A35" stroke-width="1.7" opacity="0.6"/>
+      <path d="M 494,662.5 L 522,672" stroke="#FF6A35" stroke-width="1.7" opacity="0.45"/>
+
+      <!-- right cheek vents -->
+      <path d="M 764,617 L 726,630" stroke="#050609" stroke-width="7"/>
+      <path d="M 754,638 L 718,650" stroke="#050609" stroke-width="7"/>
+      <path d="M 740,659 L 710,669" stroke="#050609" stroke-width="7"/>
+      <path d="M 764,620.5 L 728,633" stroke="#FF6A35" stroke-width="1.7" opacity="0.75"/>
+      <path d="M 754,641.5 L 720,653" stroke="#FF6A35" stroke-width="1.7" opacity="0.6"/>
+      <path d="M 740,662.5 L 712,672" stroke="#FF6A35" stroke-width="1.7" opacity="0.45"/>
+    </g>
+
+    <!-- chin guard micro slits -->
+    <g stroke-linecap="round" fill="none">
+      <path d="M 603,672 L 631,672" stroke="#050609" stroke-width="6"/>
+      <path d="M 601,686 L 633,686" stroke="#050609" stroke-width="6"/>
+      <path d="M 603,700 L 631,700" stroke="#050609" stroke-width="6"/>
+      <path d="M 603,675 L 631,675" stroke="#FF6A35" stroke-width="1.5" opacity="0.55"/>
+      <path d="M 601,689 L 633,689" stroke="#FF6A35" stroke-width="1.5" opacity="0.45"/>
+    </g>
+
+    <!-- emissive chevrons on the cheeks -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+      <path d="M 447,586 L 478,596 L 523,590" stroke="url(#accent)" stroke-width="5.5"/>
+      <path d="M 787,586 L 756,596 L 711,590" stroke="url(#accent)" stroke-width="5.5"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 447,586 L 478,596 L 523,590" stroke="#FFD9C2" stroke-width="1.8" opacity="0.85"/>
+      <path d="M 787,586 L 756,596 L 711,590" stroke="#FFD9C2" stroke-width="1.8" opacity="0.85"/>
+    </g>
+    <circle cx="523" cy="590" r="3.6" fill="#FFD9C2"/>
+    <circle cx="711" cy="590" r="3.6" fill="#FFD9C2"/>
+  </g>
+
+  <!-- outer line art -->
+  <path d="M 444,514 L 502,493 L 560,475 L 596,463 L 638,463 L 676,475 L 732,493 L 790,514 L 800,532 L 804,560 L 798,592 L 782,623 L 757,655 L 724,689 L 684,721 L 649,745 L 617,755 L 586,745 L 550,721 L 510,689 L 477,655 L 452,623 L 436,592 L 430,560 L 434,532 Z"
+        fill="none" stroke="#06070A" stroke-width="5.5" stroke-linejoin="round"/>
+
+  <!-- nose-bridge top badge -->
+  <g>
+    <path d="M 603,476 L 617,470 L 631,476 L 626,490 L 617,493 L 608,490 Z" fill="#0C0D11" stroke="#06070A" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M 610,480.5 L 617,477 L 624,480.5 L 617,486 Z" fill="url(#accent)" filter="url(#glow)"/>
+  </g>
+</svg>
