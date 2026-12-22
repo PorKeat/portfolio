@@ -118,9 +118,9 @@ export const projects: Project[] = [
     repo: "https://github.com/PorKeat/orbitask",
     repoName: "PorKeat/orbitask",
     live: "https://orbitask.unity-workspace.com",
-    image: "/projects/orbitask-board.webp",
+    image: "/projects/orbitask-app.webp",
     imageAlt:
-      "Orbitask board in dark mode: Backlog, In progress and Done columns with tagged cards, a sprint pill and the workspace sidebar.",
+      "Orbitask board in light mode: Backlog, Ready, In Progress, Review / QA and Done columns over a soft blue to lavender gradient canvas.",
     accent: "#8b5cf6",
   },
   {
