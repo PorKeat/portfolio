@@ -357,8 +357,7 @@ export function Work() {
           </div>
           <div className="work-lead lg:col-span-5 lg:pb-2">
             <p className="max-w-[46ch] text-[16px] leading-[1.65] text-paper/70">
-              Six builds from 2026 — desktop platforms, CI engines and products, each designed,
-              engineered and shipped end to end.
+              Six builds from 2026: platforms, CI engines and products, shipped end to end.
             </p>
             <a
               href={site.github}
@@ -415,7 +414,7 @@ export function Work() {
         <Reveal className="mt-20 lg:mt-28" stagger={0.08}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h3 className="display-face text-[clamp(32px,3.6vw,50px)] text-paper">Earlier work</h3>
-            <p className="text-[14px] text-dark-muted">2024 — 2026 · ISTAD &amp; SETEC foundations</p>
+            <p className="text-[14px] text-dark-muted">2024 to 2026 · ISTAD &amp; SETEC</p>
           </div>
           <div className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
             {earlierProjects.map((item) => (

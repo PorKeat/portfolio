@@ -172,13 +172,12 @@ export function Footer() {
               </span>
             </div>
             <p className="mt-4 max-w-[38ch] text-[15px] leading-[1.65] text-paper/70">
-              DevOps &amp; cloud engineer in Phnom Penh, building the pipelines, platforms and
-              interfaces that keep software shipping.
+              DevOps &amp; cloud engineer in Phnom Penh, shipping pipelines, platforms and interfaces.
             </p>
             <p className="mt-4 flex items-start gap-2 text-[14px] font-medium leading-relaxed text-paper/85">
               <Clock3 className="mt-[3px] size-4 shrink-0 text-brand" aria-hidden="true" />
               <span>
-                <span className="font-mono tabular-nums text-paper">{time}</span> in Phnom Penh —{" "}
+                <span className="font-mono tabular-nums text-paper">{time}</span> in Phnom Penh ·{" "}
                 <span className="text-paper/65">{site.availability.toLowerCase()}</span>
               </span>
             </p>
@@ -245,8 +244,7 @@ export function Footer() {
         <div className="mt-12 flex flex-col gap-3 border-t border-paper/12 pt-6 text-[13px] text-paper/70 md:flex-row md:items-center md:justify-between">
           <p>© 2026 Seng Porkeat (Alex KGM) · {site.location}</p>
           <p className="text-paper/60">
-            Built with Next.js 16, GSAP, React Bits, Three.js and shadcn/ui · GitHub data via gh,{" "}
-            {github.totals.repos} public repositories
+            Next.js 16 · GSAP · React Bits · Three.js · shadcn/ui · {github.totals.repos} repos via gh
           </p>
         </div>
       </div>

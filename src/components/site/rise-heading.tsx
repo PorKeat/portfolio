@@ -8,7 +8,7 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
- * Section heading that rises out of a clipped baseline — the same motion as the
+ * Section heading that rises out of a clipped baseline, the same motion as the
  * hero name, scaled for h2s. Content stays visible without JS / with reduced motion.
  */
 export function RiseHeading({

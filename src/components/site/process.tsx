@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 /* ── Step artefacts ─────────────────────────────────────────────────────── */
 
 const BRIEFS = [
-  { project: "KubeView", accent: "#f08a42", brief: "“Kubernetes in full view — with no agent inside the cluster.”" },
+  { project: "KubeView", accent: "#f08a42", brief: "“Kubernetes in full view, with no agent in the cluster.”" },
   { project: "nexora", accent: "#ff7a3d", brief: "“No more secrets pasted into chat.”" },
   { project: "Inko", accent: "#3d7bff", brief: "“A whiteboard that gets out of the way.”" },
 ];
@@ -56,7 +56,7 @@ function ArchitectureArt() {
   return (
     <div className="rounded-3xl border border-paper/12 bg-paper/[0.045] p-6 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[12px] text-paper/45">kubeview — layers that fail independently</p>
+        <p className="font-mono text-[12px] text-paper/45">kubeview, layers that fail independently</p>
         <span className="rounded-full border border-paper/15 px-2.5 py-0.5 text-[11.5px] text-paper/55">
           local-first
         </span>
@@ -116,7 +116,7 @@ function BuildArt() {
         </ul>
       </div>
       <p className="mt-5 border-t border-paper/10 pt-4 text-[13.5px] leading-relaxed text-paper/55">
-        Every state designed — loading, empty, error, offline. Typed end to end, keyboard-first,
+        Every state designed: loading, empty, error, offline. Keyboard-first and
         reduced-motion safe.
       </p>
     </div>
@@ -177,28 +177,28 @@ const STEPS: Step[] = [
     id: "01",
     label: "Understand",
     title: "Find the sharp edge.",
-    body: "Every project starts as a messy pile of requirements. I look for the one thing that has to feel effortless, write it down as a single sentence, and let that sentence make the decisions.",
+    body: "Every project starts messy. I find the one thing that has to feel effortless, write it as one sentence, and let that sentence decide.",
     artefact: <BriefArt />,
   },
   {
     id: "02",
     label: "Architect",
     title: "Layers first. Cleverness later.",
-    body: "I split systems where they can fail independently: a fast interface, a typed API and an engine that owns the hard part. If one layer stalls, the rest keeps talking.",
+    body: "I split systems where they can fail independently: interface, typed API, engine. If one layer stalls, the rest keeps talking.",
     artefact: <ArchitectureArt />,
   },
   {
     id: "03",
     label: "Build",
     title: "Boring where it counts.",
-    body: "Interfaces ship from the same repo as the engine, designed in every state. Typed end to end, accessible by default, animated only where motion adds meaning.",
+    body: "Interface and engine share one repo, designed in every state. Typed end to end, accessible by default.",
     artefact: <BuildArt />,
   },
   {
     id: "04",
     label: "Operate",
     title: "If it isn’t automated, it isn’t done.",
-    body: "Every push runs the pipeline; infrastructure, secrets and audit trails ship with the product. Running the thing is part of designing it — so the 3 a.m. page stays quiet.",
+    body: "Every push runs the pipeline. Infrastructure, secrets and audit logs ship with the product, so the 3 a.m. page stays quiet.",
     artefact: <PipelineArt />,
   },
 ];
@@ -354,8 +354,7 @@ export function Process() {
               How I ship
             </RiseHeading>
             <p className="max-w-[44ch] text-[15.5px] leading-[1.6] text-paper/65">
-              Four moves I repeat on every project — from the first messy brief to the 3 a.m.
-              page that never happens.
+              Four moves I repeat on every project, from first brief to quiet 3 a.m.
             </p>
           </div>
 

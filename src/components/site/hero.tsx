@@ -7,7 +7,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
-  ArrowDown,
   ArrowUpRight,
   BriefcaseBusiness,
   GraduationCap,
@@ -15,11 +14,10 @@ import {
   MousePointer2,
 } from "lucide-react";
 import CountUp from "@/components/reactbits/CountUp";
-import GlareHover from "@/components/reactbits/GlareHover";
 import ShinyText from "@/components/reactbits/ShinyText";
 import SplitText from "@/components/reactbits/SplitText";
 import { github } from "@/data/github";
-import { heroIntro, site } from "@/data/site";
+import { site } from "@/data/site";
 import { scrollToHash } from "@/lib/scroll";
 import { Nav } from "./nav";
 import { PixelMark } from "./pixel-mark";
@@ -39,7 +37,7 @@ const stats = [
 const metaRows = [
   { icon: MapPin, text: site.location },
   { icon: BriefcaseBusiness, text: `${site.role} · ${site.secondRole}` },
-  { icon: GraduationCap, text: "MIS at SETEC Institute · Software Expert Training at ISTAD" },
+  { icon: GraduationCap, text: "MIS at SETEC Institute · ISTAD" },
 ];
 
 const HERO_ALT =
@@ -89,7 +87,7 @@ export function Hero() {
 
       const startedAtTop = Math.abs(window.scrollY) < 24;
 
-      // Intro — explicit fromTo tweens so the resting state (y 0, autoAlpha 1) is
+      // Intro: explicit fromTo tweens so the resting state (y 0, autoAlpha 1) is
       // always known and can never be captured as "hidden" by the scrub below.
       if (startedAtTop) {
         const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
@@ -217,10 +215,7 @@ export function Hero() {
     ? locked
       ? "Click the figure again to put the mask back on."
       : "Click the figure to keep the face unmasked."
-    : "Hover the mask — the face is underneath.";
-  const touchHint = revealed
-    ? "Tap the figure again to put the mask back on."
-    : "Tap the mask to reveal the face.";
+    : "Hover the mask to reveal the face.";
 
   return (
     <section
@@ -287,43 +282,14 @@ export function Hero() {
             ))}
           </ul>
 
-          <p className="hero-fade mt-6 max-w-[44ch] text-[17px] leading-[1.6] text-ink/85 xl:mt-5 xl:text-[18px]">
-            {heroIntro}
-          </p>
-
           <div className="hero-fade mt-7 flex flex-wrap items-center gap-3 xl:mt-6">
-            <GlareHover
-              width="auto"
-              height="auto"
-              background="transparent"
-              borderRadius="999px"
-              glareColor="#ffffff"
-              glareOpacity={0.35}
-              glareAngle={-32}
-              glareSize={220}
-              transitionDuration={720}
-              className="!m-0 !border-0 !bg-transparent !p-0"
-            >
-              <a
-                href="#work"
-                onClick={(event) => {
-                  event.preventDefault();
-                  scrollToHash("#work");
-                }}
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-brand px-6 text-[15px] font-semibold text-brand-ink transition-colors hover:bg-ink hover:text-paper"
-              >
-                See selected work
-                <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" />
-              </a>
-            </GlareHover>
-
             <a
               href="#contact"
               onClick={(event) => {
                 event.preventDefault();
                 scrollToHash("#contact");
               }}
-              className="group inline-flex h-12 items-center gap-2 rounded-full border border-ink/20 px-6 text-[15px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-brand px-6 text-[15px] font-semibold text-brand-ink transition-colors hover:bg-ink hover:text-paper"
             >
               Get in touch
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -332,10 +298,7 @@ export function Hero() {
 
           <p className="hero-fade mt-5 hidden items-start gap-2 text-[13.5px] leading-relaxed text-muted-ink xl:mt-4 xl:flex">
             <MousePointer2 className="mt-[3px] size-3.5 shrink-0 text-brand-deep" aria-hidden="true" />
-            <span>
-              <span className="hidden xl:inline">{desktopHint}</span>
-              <span className="xl:hidden">{touchHint}</span>
-            </span>
+            <span>{desktopHint}</span>
           </p>
         </div>
 
@@ -465,7 +428,7 @@ export function Hero() {
           <p className="hero-rail mt-10 hidden text-[12.5px] leading-relaxed text-muted-ink 2xl:block">
             {site.coords}
             <br />
-            Portfolio — 2026
+            Portfolio, 2026
           </p>
         </aside>
 

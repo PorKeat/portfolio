@@ -27,11 +27,11 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://sengporkeat.com"),
   title: {
-    default: "Seng Porkeat — DevOps & Cloud Engineer",
+    default: "Seng Porkeat · DevOps & Cloud Engineer",
     template: "%s · Seng Porkeat",
   },
   description:
-    "Portfolio of Seng Porkeat (Alex KGM), a DevOps & cloud engineer in Phnom Penh building Kubernetes tooling, CI/CD engines, secret managers and the interfaces on top of them.",
+    "Portfolio of Seng Porkeat (Alex KGM), a DevOps and cloud engineer in Phnom Penh building Kubernetes tooling, CI/CD engines and secret managers.",
   keywords: [
     "Seng Porkeat",
     "Alex KGM",
@@ -52,16 +52,16 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://sengporkeat.com",
     siteName: "Seng Porkeat",
-    title: "Seng Porkeat — DevOps & Cloud Engineer",
+    title: "Seng Porkeat · DevOps & Cloud Engineer",
     description:
-      "Kubernetes tooling, CI/CD engines, secret managers and fast interfaces — designed and shipped from Phnom Penh.",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Seng Porkeat — DevOps & Cloud Engineer" }],
+      "Kubernetes tooling, CI/CD engines and secret managers, built from Phnom Penh.",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Seng Porkeat · DevOps & Cloud Engineer" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Seng Porkeat — DevOps & Cloud Engineer",
+    title: "Seng Porkeat · DevOps & Cloud Engineer",
     description:
-      "Kubernetes tooling, CI/CD engines, secret managers and fast interfaces — designed and shipped from Phnom Penh.",
+      "Kubernetes tooling, CI/CD engines and secret managers, built from Phnom Penh.",
     images: ["/og.jpg"],
   },
   alternates: { canonical: "/" },

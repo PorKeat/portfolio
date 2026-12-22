@@ -115,7 +115,7 @@ export function StickyNav() {
             href="#top"
             onClick={go("#top")}
             className="group flex items-center gap-2.5"
-            aria-label="Seng Porkeat — back to top"
+            aria-label="Seng Porkeat, back to top"
           >
             <MaskMark className="size-7 transition-transform duration-500 group-hover:-rotate-6" />
             <span className="text-[14.5px] font-semibold tracking-[-0.01em]">Seng Porkeat</span>
@@ -147,7 +147,7 @@ export function StickyNav() {
               type="button"
               onClick={() => window.dispatchEvent(new Event("pf:command"))}
               aria-label="Open command palette"
-              title="Search — ⌘K"
+              title="Search (⌘K)"
               className="inline-flex size-11 items-center justify-center rounded-full border border-ink/15 text-ink/65 transition-colors hover:border-ink/40 hover:text-ink"
             >
               <Search className="size-4" />

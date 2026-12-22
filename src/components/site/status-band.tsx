@@ -68,7 +68,7 @@ const contributions = github.contributions;
 const weeksCount = Math.ceil(contributions.days.length / 7);
 const MAP_W = weeksCount * (CELL + GAP) - GAP;
 const MAP_H = 7 * (CELL + GAP) - GAP;
-const RANGE_LABEL = `${MONTH_FMT.format(new Date(contributions.start))} – ${MONTH_FMT.format(
+const RANGE_LABEL = `${MONTH_FMT.format(new Date(contributions.start))} to ${MONTH_FMT.format(
   new Date(contributions.end),
 )}`;
 const MONTH_TICK_FMT = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
@@ -190,8 +190,7 @@ export function StatusBand() {
             Always on.
           </RiseHeading>
           <p className="status-lead max-w-[48ch] text-[16px] leading-[1.65] text-ink/75 lg:col-span-6 lg:justify-self-end lg:pb-2">
-            A quick status read — the local time in Phnom Penh, what I pushed last, and how the
-            year in code is shaping up.
+            Local time in Phnom Penh, the last commit, and the year in code.
           </p>
         </Reveal>
 
@@ -350,7 +349,7 @@ export function StatusBand() {
                   <div>
                     <h3 className="text-[19px] font-semibold tracking-[-0.01em]">This year in code</h3>
                     <p className="mt-1.5 text-[14px] text-muted-ink">
-                      GitHub contributions, pulled through the API
+                      GitHub contributions, past 12 months
                     </p>
                   </div>
                   <p className="flex items-baseline gap-2">

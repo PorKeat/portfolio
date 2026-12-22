@@ -25,9 +25,6 @@ export const navLinks = [
 
 export const heroLines = ["SENG", "PORKEAT"] as const;
 
-export const heroIntro =
-  "I design and ship the systems behind software — Kubernetes tooling, CI/CD engines, secret managers, and the fast interfaces that make them a pleasure to run.";
-
 export const marqueeItems = [
   "Kubernetes",
   "Terraform",
@@ -47,7 +44,7 @@ export const marqueeItems = [
 ] as const;
 
 export const aboutStatement =
-  "I like the unglamorous part of software: the pipeline that has to pass, the cluster that has to stay up, the secret that must never leak — and the interface that makes all of it calm to operate.";
+  "I like the unglamorous parts of software: the pipeline that has to pass, the cluster that has to stay up, the secret that must never leak, and the interface that keeps it all calm to operate.";
 
 export const aboutFacts = [
   {
@@ -56,7 +53,7 @@ export const aboutFacts = [
   },
   {
     label: "Studying",
-    value: "MIS at SETEC Institute · Software Expert Training at ISTAD",
+    value: "MIS at SETEC · ISTAD",
   },
   {
     label: "Focus",
@@ -64,21 +61,21 @@ export const aboutFacts = [
   },
   {
     label: "Status",
-    value: "Open to full-time, freelance and open-source work",
+    value: "Open to full-time, freelance and open source",
   },
 ] as const;
 
 export const terminalLines: { prompt?: string; text: string; tone?: "accent" | "muted" }[] = [
-  { prompt: "whoami", text: "seng porkeat — DevOps & cloud engineer" },
+  { prompt: "whoami", text: "seng porkeat, DevOps & cloud engineer" },
   { prompt: "kubectl get focus", text: "cloud-native   developer-tools   secure-delivery" },
-  { prompt: "cat now.txt", text: "building KubeView, Inko & nexora from Phnom Penh" },
+  { prompt: "cat now.txt", text: "building KubeView, Inko & nexora" },
   { prompt: "curl status", text: "open to new opportunities", tone: "accent" },
 ];
 
 export const skillGroups = [
   {
     title: "Cloud & orchestration",
-    blurb: "Clusters, workloads and infrastructure defined as code — from a laptop to a fleet.",
+    blurb: "Clusters, workloads and infrastructure as code.",
     items: [
       "Kubernetes",
       "Docker",
@@ -92,7 +89,7 @@ export const skillGroups = [
   },
   {
     title: "CI/CD & reliability",
-    blurb: "Pipelines that build, test and deploy on every push — with telemetry that tells the truth.",
+    blurb: "Pipelines that build, test and deploy on every push.",
     items: [
       "GitHub Actions",
       "Jenkins",
@@ -104,7 +101,7 @@ export const skillGroups = [
   },
   {
     title: "Product engineering",
-    blurb: "Typed front ends, services and native shells that stay fast under real use.",
+    blurb: "Typed front ends, services and native shells.",
     items: [
       "TypeScript",
       "Next.js",
@@ -121,7 +118,7 @@ export const skillGroups = [
   },
   {
     title: "Data & security",
-    blurb: "Storage, identity and secrets handled with least privilege and an audit trail.",
+    blurb: "Storage, identity and secrets with an audit trail.",
     items: [
       "PostgreSQL",
       "MongoDB",
@@ -138,18 +135,18 @@ export const education = [
     year: "2024",
     title: "Foundation student",
     place: "ISTAD",
-    text: "Web development with React and Java, with hands-on team projects.",
+    text: "React and Java, with team projects.",
   },
   {
     year: "2025",
     title: "Full-stack student",
     place: "ISTAD",
-    text: "Next.js and Spring, shipping team-based web applications.",
+    text: "Next.js and Spring, shipped as a team.",
   },
   {
     year: "2026",
-    title: "IT professional — DevOps",
+    title: "IT professional, DevOps",
     place: "ISTAD",
-    text: "CI/CD, deployment and infrastructure management on real projects.",
+    text: "CI/CD, deployment and infrastructure on real projects.",
   },
 ] as const;

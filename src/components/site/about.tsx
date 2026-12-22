@@ -40,7 +40,7 @@ function TerminalCard() {
           <span className="size-2.5 rounded-full bg-paper/20" />
           <span className="size-2.5 rounded-full bg-brand" />
         </span>
-        <span className="font-mono text-[12px] text-dark-muted">seng@porkeat — zsh</span>
+        <span className="font-mono text-[12px] text-dark-muted">seng@porkeat: zsh</span>
         <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-dark-muted">
           <span className="size-1.5 rounded-full bg-emerald-400" />
           online
@@ -49,7 +49,7 @@ function TerminalCard() {
       <div
         className="px-5 py-5 font-mono text-[13px] leading-[1.75] sm:px-6 sm:py-6 sm:text-[14px]"
         role="img"
-        aria-label="Terminal snippet: seng porkeat — DevOps and cloud engineer; focus on cloud-native, developer tools and secure delivery; currently building KubeView, Inko and nexora from Phnom Penh; open to new opportunities."
+        aria-label="Terminal snippet: seng porkeat, DevOps and cloud engineer. Focus: cloud-native, developer tools and secure delivery. Building KubeView, Inko and nexora."
       >
         {terminalLines.map((line) => (
           <div key={line.prompt} className="term-line mb-3 last:mb-0" aria-hidden="true">
@@ -80,8 +80,7 @@ export function About() {
             About
           </RiseHeading>
           <p className="max-w-[38ch] text-[15px] leading-relaxed text-muted-ink">
-            Engineer, student and maker in Phnom Penh — most at home where infrastructure meets
-            product.
+            Engineer and student in Phnom Penh, most at home where infrastructure meets product.
           </p>
         </Reveal>
 

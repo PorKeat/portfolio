@@ -76,8 +76,7 @@ export function Toolbox() {
             Toolbox
           </RiseHeading>
           <p className="toolbox-lead max-w-[48ch] text-[16px] leading-[1.65] text-ink/75 lg:col-span-6 lg:justify-self-end lg:pb-2">
-            The tools I reach for to design, ship and keep software running — from the first
-            commit to the 3 a.m. page.
+            The tools I use to design, ship and run software.
           </p>
         </Reveal>
 
@@ -87,8 +86,7 @@ export function Toolbox() {
             <div className="toolbox-card rounded-3xl bg-paper-deep p-6 sm:p-8">
               <h3 className="text-[19px] font-semibold tracking-[-0.01em]">Where the code lives</h3>
               <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-ink">
-                Share of bytes by language across {github.totals.repos} public repositories,
-                measured through the GitHub API.
+                Bytes by language across {github.totals.repos} public repositories.
               </p>
               <ul ref={barsRef} className="mt-7 space-y-4">
                 {languages.map((lang, index) => (
@@ -143,7 +141,7 @@ export function Toolbox() {
           </Reveal>
         </div>
 
-        {/* Open-source footprint — real numbers from GitHub */}
+        {/* Open-source footprint: real numbers from GitHub */}
         <Reveal className="mt-16 lg:mt-20" stagger={0.07}>
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-t hairline pt-8 sm:grid-cols-4 lg:pt-10">
             {stats.map((stat) => (
@@ -157,7 +155,7 @@ export function Toolbox() {
           </div>
           <p className="mt-7 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-ink">
             <span>
-              Counted from the public GitHub profile, December {DATA_YEAR} — refreshed with{" "}
+              From the public GitHub profile, December {DATA_YEAR}. Refresh with{" "}
               <code className="rounded bg-paper-deep px-1.5 py-0.5 font-mono text-[12.5px] text-ink">
                 node scripts/fetch-github.mjs
               </code>

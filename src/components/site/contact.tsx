@@ -76,7 +76,7 @@ export function Contact() {
 
     const subject = encodeURIComponent(`Portfolio enquiry from ${name || "a visitor"}`);
     const body = encodeURIComponent(
-      `${message}\n\n— ${name || "Visitor"}${email ? ` (${email})` : ""}`,
+      `${message}\n\n${name || "Visitor"}${email ? ` (${email})` : ""}`,
     );
     window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
     toast.info("Opening your mail app", {
@@ -105,8 +105,8 @@ export function Contact() {
             </Reveal>
             <Reveal className="mt-7 max-w-[46ch] space-y-4 text-[17px] leading-[1.6]" delay={0.08}>
               <p>
-                I&apos;m open to full-time, freelance and open-source work. Tell me what
-                you&apos;re shipping and where it hurts — I usually reply within a day.
+                Open to full-time, freelance and open source work. Tell me what you&apos;re
+                shipping.
               </p>
             </Reveal>
 
@@ -206,7 +206,7 @@ export function Contact() {
                   name="message"
                   required
                   rows={5}
-                  placeholder="What are you building? Timeline, stack, the part that keeps you up at night…"
+                  placeholder="What are you building?"
                   className="min-h-[136px] rounded-xl border-ink/15 bg-paper px-3.5 py-3 text-[15px] leading-relaxed placeholder:text-ink/40 focus-visible:border-ink focus-visible:ring-ink/10"
                 />
               </div>
