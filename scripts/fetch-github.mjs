@@ -54,6 +54,59 @@ for (let page = 0; page < 6; page++) {
   cursor = conn.pageInfo.endCursor;
 }
 
+// Latest commits from the flagship repositories (shown in the status band).
+const FEATURED = ["KubeView", "Inko", "nexora", "orbitask", "Shachi", "LynxCI"];
+const activity = [];
+for (const name of FEATURED) {
+  try {
+    const commit = gh(["api", `repos/${LOGIN}/${name}/commits?per_page=1`])[0];
+    if (!commit) continue;
+    activity.push({
+      repo: name,
+      message: String(commit.commit.message).split("\n")[0].slice(0, 96),
+      sha: commit.sha.slice(0, 7),
+      date: commit.commit.author?.date ?? commit.commit.committer?.date ?? "",
+      url: commit.html_url,
+    });
+  } catch {
+    // skip repositories without accessible commits
+  }
+}
+activity.sort((a, b) => (a.date < b.date ? 1 : -1));
+
+// Public contribution calendar for the heatmap (last 12 months).
+const CONTRIB_QUERY = `
+query($login: String!) {
+  user(login: $login) {
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date contributionCount contributionLevel } }
+      }
+    }
+  }
+}`;
+let contributions = { total: 0, start: "", end: "", days: [] };
+try {
+  const res = gh(["api", "graphql", "-f", `query=${CONTRIB_QUERY}`, "-F", `login=${LOGIN}`]);
+  const cal = res.data.user.contributionsCollection.contributionCalendar;
+  const levelMap = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
+  const days = [];
+  for (const week of cal.weeks ?? []) {
+    for (const day of week.contributionDays ?? []) {
+      days.push({ date: day.date, count: day.contributionCount, level: levelMap[day.contributionLevel] ?? 0 });
+    }
+  }
+  contributions = {
+    total: cal.totalContributions ?? 0,
+    start: days[0]?.date ?? "",
+    end: days[days.length - 1]?.date ?? "",
+    days,
+  };
+} catch {
+  // leave the empty calendar shape if the GraphQL call fails
+}
+
 const langBytes = new Map();
 let stars = 0;
 let forks = 0;
@@ -105,6 +158,8 @@ const out = {
     languageSampleBytes: totalBytes,
   },
   repos: slim,
+  activity,
+  contributions,
 };
 
 mkdirSync(dirname(OUT), { recursive: true });
@@ -112,3 +167,5 @@ writeFileSync(OUT, JSON.stringify(out, null, 2));
 console.log(`Wrote ${OUT}`);
 console.log(`repos: ${totalCount}, stars: ${stars}, forks: ${forks}`);
 console.log("top languages:", languages.slice(0, 8).map((l) => `${l.name} ${l.pct}%`).join(", "));
+console.log("latest commits:", activity.map((a) => `${a.repo}@${a.sha}`).join(", "));
+console.log(`contributions: ${contributions.total} across ${contributions.days.length} days`);

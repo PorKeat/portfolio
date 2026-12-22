@@ -179,6 +179,75 @@ const log = (...a) => console.log(...a);
   await ctx.close();
 }
 
+// ---------- command palette + status band + pinned process ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push("palette pageerror: " + String(e).slice(0, 200)));
+  await page.goto(url, { waitUntil: "networkidle" });
+  await page.waitForTimeout(2200);
+
+  // ⌘K palette → search a project → opens its case study dialog
+  await page.keyboard.press("Meta+k");
+  await page.waitForTimeout(450);
+  const inputVisible = await page.locator('[data-slot="command-input"]').isVisible();
+  await page.keyboard.type("inko");
+  await page.waitForTimeout(350);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(700);
+  const paletteTitle = await page.locator('[data-slot="dialog-content"] [data-slot="dialog-title"]').last().innerText();
+  log("palette: input visible", inputVisible, "| Inko → dialog:", JSON.stringify(paletteTitle));
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(350);
+
+  // palette action: copy email
+  await page.keyboard.press("Control+k");
+  await page.waitForTimeout(400);
+  await page.keyboard.type("copy email");
+  await page.waitForTimeout(300);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  log("palette copy email →", await page.evaluate(() => navigator.clipboard.readText()));
+
+  // status band: live clock + heatmap cells
+  await page.evaluate(() => window.__lenis?.scrollTo("#status", { immediate: true, force: true }));
+  await page.waitForTimeout(1500);
+  const clockA = await page.locator("#status .tabular-nums").first().innerText();
+  await page.waitForTimeout(1150);
+  const clockB = await page.locator("#status .tabular-nums").first().innerText();
+  log("status band: clock", clockA, "→", clockB, "| heat cells:", await page.locator("#status .hm-cell").count());
+
+  // pinned process scene: starts on step 01, scrubbing advances the track + step label
+  const proc = await page.evaluate(() => {
+    const el = document.querySelector("#process");
+    const viewport = document.querySelector(".process-viewport");
+    const track = document.querySelector(".process-track");
+    return { top: el.getBoundingClientRect().top + scrollY, distance: track.scrollWidth - viewport.clientWidth };
+  });
+  const pinLength = proc.distance + 900 * 0.45;
+  const readProcess = () =>
+    page.evaluate(() => ({
+      y: Math.round(scrollY),
+      stageTop: Math.round(document.querySelector(".process-stage").getBoundingClientRect().top),
+      x: Math.round(new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".process-track")).transform).m41),
+      count: document.querySelector(".process-rail .font-mono").textContent.trim(),
+    }));
+  await page.evaluate((y) => window.__lenis?.scrollTo(y, { immediate: true, force: true }), proc.top + 20);
+  await page.waitForTimeout(1400);
+  const p1 = await readProcess();
+  await page.evaluate((y) => window.__lenis?.scrollTo(y, { immediate: true, force: true }), proc.top + pinLength * 0.3);
+  await page.waitForTimeout(1500);
+  const p2 = await readProcess();
+  await page.evaluate((y) => window.__lenis?.scrollTo(y, { immediate: true, force: true }), proc.top + pinLength * 0.92);
+  await page.waitForTimeout(1500);
+  const p3 = await readProcess();
+  log("process pin:", JSON.stringify({ p1, p2, p3 }));
+  await page.evaluate((y) => window.__lenis?.scrollTo(y, { immediate: true, force: true }), proc.top + pinLength + 500);
+  await page.waitForTimeout(1400);
+  await page.screenshot({ path: `${out}/qa-after-process.png` });
+  await ctx.close();
+}
+
 // ---------- reduced motion ----------
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
@@ -194,7 +263,16 @@ const log = (...a) => console.log(...a);
     }).length,
   );
   const canvasCount = await page.locator("canvas").count();
-  log("reduced motion → hidden text blocks:", hidden, "| canvases:", canvasCount);
+  const processStacked = await page.evaluate(() => {
+    const track = document.querySelector(".process-track");
+    const rail = document.querySelector(".process-rail");
+    return {
+      dir: getComputedStyle(track).flexDirection,
+      panels: document.querySelectorAll(".process-panel").length,
+      rail: getComputedStyle(rail).display,
+    };
+  });
+  log("reduced motion → hidden text blocks:", hidden, "| canvases:", canvasCount, "| process:", JSON.stringify(processStacked));
   await ctx.close();
 }
 

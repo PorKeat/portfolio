@@ -244,6 +244,17 @@ export function Work() {
     return () => window.clearTimeout(id);
   }, [filter]);
 
+  // Opened from the global ⌘K command palette.
+  useEffect(() => {
+    const onOpenProject = (event: Event) => {
+      const slug = (event as CustomEvent<string>).detail;
+      const project = projects.find((item) => item.slug === slug);
+      if (project) setActive(project);
+    };
+    window.addEventListener("pf:open-project", onOpenProject);
+    return () => window.removeEventListener("pf:open-project", onOpenProject);
+  }, []);
+
   return (
     <section id="work" ref={sectionRef} className="field-ink section-pad relative">
       <div className="frame">

@@ -3,6 +3,8 @@ import { Contact } from "@/components/site/contact";
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/site/hero";
 import { Marquee } from "@/components/site/marquee";
+import { Process } from "@/components/site/process";
+import { StatusBand } from "@/components/site/status-band";
 import { Toolbox } from "@/components/site/toolbox";
 import { Work } from "@/components/site/work";
 import { site } from "@/data/site";
@@ -47,7 +49,9 @@ export default function Home() {
       <Hero />
       <Marquee />
       <About />
+      <StatusBand />
       <Work />
+      <Process />
       <Toolbox />
       <Contact />
       <Footer />

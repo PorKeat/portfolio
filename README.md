@@ -13,7 +13,8 @@ covers; the work section is driven by real repositories from GitHub.
 | Motion | GSAP + ScrollTrigger + SplitText, Lenis smooth scroll |
 | Components | React Bits (SplitText, SpotlightCard, GlareHover, CountUp, ScrollReveal, ShinyText, ClickSpark) copied into `src/components/reactbits` |
 | 3D hero | Three.js via `@react-three/fiber` + `@react-three/drei` (orthographic stage with separate face + mask layers, orbital halo, pointer tilt, scroll-driven parallax) |
-| Data | GitHub GraphQL/REST through the `gh` CLI → `src/data/github.generated.json` |
+| Data | GitHub GraphQL/REST through the `gh` CLI → `src/data/github.generated.json` (profile, repos, languages, latest commits, contribution calendar) |
+| Command palette | shadcn `Command` (cmdk) inside a Dialog — `⌘K` / `Ctrl+K` |
 | Fonts | Anton (display), Geist (text), JetBrains Mono (terminal/code) |
 
 ## Getting started
@@ -26,7 +27,8 @@ pnpm build && pnpm start
 
 ## Refreshing GitHub data
 
-Repository counts, stars, followers, the language split and per-project stats come from GitHub.
+Repository counts, stars, followers, the language split, the latest commit per flagship repo, the
+contribution heatmap and per-project stats come from GitHub.
 
 ```bash
 gh auth status                 # requires the gh CLI to be logged in
@@ -99,11 +101,41 @@ scripts/
    (`gsap.matchMedia`, desktop amplitudes only). Everything is transform/opacity only and skipped
    under `prefers-reduced-motion`.
 
+## Sections (top to bottom)
+
+1. **Hero** — editorial name + masked 3D figure (see above).
+2. **Marquee** — scroll-velocity tech ticker.
+3. **About** — scrub-revealed statement, terminal card, fact sheet, education.
+4. **Always on. (`#status`)** — DevOps status-page band on `paper-deep`: dark console card with a
+   live Phnom Penh clock (GMT+7), current availability, the latest commit per flagship repo
+   (linkable), and "currently building" chips; beside it a **Latest commits** feed and a **GitHub
+   contribution heatmap** (367 real days, vermilion quartiles, SVG cells that pop in as a wave).
+5. **Selected work (`#work`)** — dark field with filterable SpotlightCards and case-study dialogs.
+6. **How I ship (`#process`)** — a pinned horizontal GSAP scene (desktop) with four steps —
+   *Understand → Architect → Build → Operate* — each with a real artefact (one-line briefs, the
+   KubeView layer stack, build surfaces, a CI pipeline). Scroll scrubs the track with a hold on
+   each step, a progress rail, and step labels that light up as you move. On tablet/mobile and
+   under reduced motion the panels stack and reveal in place.
+7. **Toolbox (`#toolbox`)** — live language split, skill groups, open-source counters.
+8. **Contact (`#contact`)** — orange field, copy-email, mailto form, socials.
+9. **Footer** — giant wordmark, links, back to top.
+
+### Command palette (`⌘K` / `Ctrl+K`)
+
+A global shadcn `Command` dialog mounted in `providers.tsx`:
+- **Jump to** — every section anchor (smooth scroll incl. the pinned Process scene)
+- **Projects** — fuzzy search the six case studies and open the existing dialog directly
+  (dispatches `pf:open-project`, which `work.tsx` listens for)
+- **Elsewhere** — GitHub, LinkedIn, Telegram, copy email (toast) and mailto
+The nav has a visible trigger (icon-only on small screens); the palette is fully keyboard driven
+(`↑ ↓`, `Enter`, `Esc`).
+
 ## Accessibility & performance notes
 
 - `prefers-reduced-motion`: Lenis, GSAP intros, ScrollTrigger reveals/parallax, React Bits
-  animations and the WebGL stage are skipped; the static poster and all content remain, and the
-  hero mask still toggles on hover/tap via a CSS crossfade.
+  animations, the WebGL stage and the pinned Process scene are skipped; the static poster, all
+  content, the status band and the Process panels (stacked, no pin) remain visible, and the hero
+  mask still toggles on hover/tap via a CSS crossfade.
 - Hover-only interactions have keyboard and touch equivalents: the hero figure is a focusable
   button (Enter/Space toggles the mask, `aria-pressed` reflects state) and tapping toggles it on
   touch devices.

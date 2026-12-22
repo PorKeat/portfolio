@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { ArrowUpRight, Menu, Search } from "lucide-react";
 import { navLinks, site } from "@/data/site";
 import { scrollToHash } from "@/lib/scroll";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -44,12 +44,25 @@ export function Nav() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("pf:command"))}
+            aria-label="Open command palette"
+            title="Search — ⌘K"
+            className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-ink/15 text-ink/65 transition-colors hover:border-ink/40 hover:text-ink xl:w-auto xl:px-4"
+          >
+            <Search className="size-4" />
+            <span className="hidden text-[13.5px] font-medium xl:inline">Search</span>
+            <kbd className="hidden rounded-md bg-ink/[0.07] px-1.5 py-0.5 font-mono text-[11px] leading-none text-ink/55 xl:inline-block">
+              ⌘K
+            </kbd>
+          </button>
           <a
             href={site.github}
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center gap-1 text-[14px] font-medium text-ink/70 transition-colors hover:text-ink md:inline-flex"
+            className="hidden items-center gap-1 text-[14px] font-medium text-ink/70 transition-colors hover:text-ink xl:inline-flex"
           >
             GitHub
             <ArrowUpRight className="size-3.5" />

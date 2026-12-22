@@ -15,6 +15,23 @@ export type GhRepo = {
   license: string | null;
 };
 
+export type GhActivity = {
+  repo: string;
+  message: string;
+  sha: string;
+  date: string;
+  url: string;
+};
+
+export type GhContributionDay = { date: string; count: number; level: number };
+
+export type GhContributions = {
+  total: number;
+  start: string;
+  end: string;
+  days: GhContributionDay[];
+};
+
 export type GithubData = {
   fetchedAt: string;
   profile: {
@@ -38,6 +55,8 @@ export type GithubData = {
     languageSampleBytes: number;
   };
   repos: GhRepo[];
+  activity: GhActivity[];
+  contributions: GhContributions;
 };
 
 export const github = raw as unknown as GithubData;

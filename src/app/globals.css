@@ -293,3 +293,30 @@ html.lenis body {
   transform: scaleX(1);
   transform-origin: left center;
 }
+
+/* "How I ship" falls back to a plain stacked list when motion is reduced */
+@media (prefers-reduced-motion: reduce) {
+  .process-stage {
+    height: auto !important;
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+  .process-viewport {
+    overflow: visible !important;
+  }
+  .process-track {
+    flex-direction: column !important;
+    height: auto !important;
+    gap: 3.5rem !important;
+  }
+  .process-panel {
+    flex-direction: column !important;
+    height: auto !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 2rem !important;
+  }
+  .process-rail {
+    display: none !important;
+  }
+}

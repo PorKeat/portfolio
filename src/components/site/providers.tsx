@@ -3,6 +3,7 @@
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CommandPalette } from "@/components/site/command-palette";
 
 export function SiteProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -20,6 +21,7 @@ export function SiteProviders({ children }: { children: React.ReactNode }) {
       >
         {children}
       </ClickSpark>
+      <CommandPalette />
       <Toaster position="bottom-right" />
     </TooltipProvider>
   );
