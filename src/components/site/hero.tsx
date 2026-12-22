@@ -72,20 +72,38 @@ export function Hero() {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduce) return;
 
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(".hero-nav", { y: -22, autoAlpha: 0, duration: 0.7 })
-        .from(".hero-fade", { y: 26, autoAlpha: 0, duration: 0.85, stagger: 0.09 }, 0.5)
-        .from(
-          ".hero-stage",
-          { y: 64, autoAlpha: 0, scale: 0.975, transformOrigin: "50% 100%", duration: 1.2 },
-          0.3,
-        )
-        .from(".hero-rail", { x: 20, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.85)
-        .from(".hero-pill", { y: 18, autoAlpha: 0, duration: 0.7 }, 1.15);
+      const startedAtTop = Math.abs(window.scrollY) < 24;
 
-      // One scrubbed master timeline per breakpoint: every layer leaves the hero
-      // at its own speed while the canvas reads the same progress for the 3D
-      // halo/figure parallax (scrollRef).
+      // Intro — explicit fromTo tweens so the resting state (y 0, autoAlpha 1) is
+      // always known and can never be captured as "hidden" by the scrub below.
+      if (startedAtTop) {
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.fromTo(".hero-nav", { y: -22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 0)
+          .fromTo(
+            ".hero-fade",
+            { y: 26, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.85, stagger: 0.09 },
+            0.5,
+          )
+          .fromTo(
+            ".hero-stage",
+            { y: 64, autoAlpha: 0, scale: 0.975, transformOrigin: "50% 100%" },
+            { y: 0, autoAlpha: 1, scale: 1, duration: 1.2 },
+            0.3,
+          )
+          .fromTo(
+            ".hero-rail",
+            { x: 20, autoAlpha: 0 },
+            { x: 0, autoAlpha: 1, duration: 0.8, stagger: 0.08 },
+            0.85,
+          )
+          .fromTo(".hero-pill", { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 1.15);
+      }
+
+      // Scrub timelines: explicit resting FROM values, immediateRender off, and the
+      // stage exit only touches the parallax wrapper (so the intro on .hero-stage
+      // never shares a property with it). Playing forward, rewinding, or landing at
+      // progress 0 from any direction therefore always restores the visible hero.
       const mm = gsap.matchMedia();
 
       const makeScrollTrigger = () => ({
@@ -98,16 +116,43 @@ export function Hero() {
         },
       });
 
+      const REST = { y: 0, autoAlpha: 1 };
+      const STAGE_REST = { yPercent: 0, scale: 1, transformOrigin: "50% 100%" };
+
       mm.add("(min-width: 1280px)", () => {
         const scrollTl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: makeScrollTrigger() });
         scrollTl
-          .to(".hero-line-1", { yPercent: -16, xPercent: -2, autoAlpha: 0 }, 0)
-          .to(".hero-line-2", { yPercent: -30, xPercent: 3.5, autoAlpha: 0 }, 0)
-          .to(".hero-fade", { y: -88, autoAlpha: 0, stagger: 0.03 }, 0)
-          .to(".hero-rail", { y: -150, autoAlpha: 0, stagger: 0.035 }, 0)
-          .to(".hero-pill", { y: 26, autoAlpha: 0 }, 0)
-          .to(".hero-stage-parallax", { yPercent: -10.5 }, 0)
-          .to(".hero-stage", { scale: 0.94 }, 0);
+          .fromTo(
+            ".hero-line-1",
+            { yPercent: 0, xPercent: 0, autoAlpha: 1 },
+            { yPercent: -16, xPercent: -2, autoAlpha: 0, immediateRender: false },
+            0,
+          )
+          .fromTo(
+            ".hero-line-2",
+            { yPercent: 0, xPercent: 0, autoAlpha: 1 },
+            { yPercent: -30, xPercent: 3.5, autoAlpha: 0, immediateRender: false },
+            0,
+          )
+          .fromTo(
+            ".hero-fade",
+            REST,
+            { y: -88, autoAlpha: 0, immediateRender: false },
+            0,
+          )
+          .fromTo(
+            ".hero-rail",
+            REST,
+            { y: -150, autoAlpha: 0, immediateRender: false },
+            0,
+          )
+          .fromTo(".hero-pill", REST, { y: 26, autoAlpha: 0, immediateRender: false }, 0)
+          .fromTo(
+            ".hero-stage-parallax",
+            STAGE_REST,
+            { yPercent: -10.5, scale: 0.94, immediateRender: false },
+            0,
+          );
         return () => {
           scrollRef.current = 0;
         };
@@ -116,11 +161,30 @@ export function Hero() {
       mm.add("(max-width: 1279px)", () => {
         const scrollTl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: makeScrollTrigger() });
         scrollTl
-          .to(".hero-line-1", { yPercent: -10, xPercent: -1.5, autoAlpha: 0 }, 0)
-          .to(".hero-line-2", { yPercent: -18, xPercent: 2, autoAlpha: 0 }, 0)
-          .to(".hero-fade", { y: -52, autoAlpha: 0, stagger: 0.02 }, 0)
-          .to(".hero-stage-parallax", { yPercent: -6 }, 0)
-          .to(".hero-stage", { scale: 0.96 }, 0);
+          .fromTo(
+            ".hero-line-1",
+            { yPercent: 0, xPercent: 0, autoAlpha: 1 },
+            { yPercent: -10, xPercent: -1.5, autoAlpha: 0, immediateRender: false },
+            0,
+          )
+          .fromTo(
+            ".hero-line-2",
+            { yPercent: 0, xPercent: 0, autoAlpha: 1 },
+            { yPercent: -18, xPercent: 2, autoAlpha: 0, immediateRender: false },
+            0,
+          )
+          .fromTo(
+            ".hero-fade",
+            REST,
+            { y: -52, autoAlpha: 0, immediateRender: false },
+            0,
+          )
+          .fromTo(
+            ".hero-stage-parallax",
+            STAGE_REST,
+            { yPercent: -6, scale: 0.96, immediateRender: false },
+            0,
+          );
         return () => {
           scrollRef.current = 0;
         };

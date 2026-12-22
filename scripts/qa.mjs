@@ -97,6 +97,88 @@ const log = (...a) => console.log(...a);
   await ctx.close();
 }
 
+// ---------- hero scroll-return regression (copy must come back after scrolling up) ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push("return pageerror: " + String(e).slice(0, 200)));
+  await page.goto(url, { waitUntil: "networkidle" });
+  await page.waitForTimeout(2600);
+
+  const readHero = () =>
+    page.evaluate(() => {
+      const els = Array.from(document.querySelectorAll(".hero-fade, .hero-rail, .hero-pill"));
+      const bad = els.filter((el) => {
+        const cs = getComputedStyle(el);
+        return cs.visibility === "hidden" || Number(cs.opacity) < 0.92 || Math.abs(new DOMMatrixReadOnly(cs.transform).m42) > 4;
+      });
+      return { y: Math.round(scrollY), total: els.length, badCount: bad.length };
+    });
+
+  // steady scroll down a few screens and back to the top
+  for (let i = 0; i < 16; i++) {
+    await page.mouse.wheel(0, 260);
+    await page.waitForTimeout(70);
+  }
+  await page.waitForTimeout(900);
+  for (let i = 0; i < 34; i++) {
+    await page.mouse.wheel(0, -260);
+    await page.waitForTimeout(60);
+  }
+  await page.waitForTimeout(1500);
+  log("scroll down + back →", JSON.stringify(await readHero()));
+
+  // fast flick down and straight back up
+  await page.mouse.move(700, 450);
+  for (let i = 0; i < 20; i++) {
+    await page.mouse.wheel(0, 320);
+    await page.waitForTimeout(25);
+  }
+  await page.waitForTimeout(350);
+  for (let i = 0; i < 46; i++) {
+    await page.mouse.wheel(0, -320);
+    await page.waitForTimeout(25);
+  }
+  await page.waitForTimeout(1800);
+  log("fast flick down + back →", JSON.stringify(await readHero()));
+  await page.screenshot({ path: `${out}/qa-hero-return.png` });
+
+  // jump to bottom then straight back to top via the nav logo
+  await page.evaluate(() => window.__lenis?.scrollTo(document.documentElement.scrollHeight, { immediate: true, force: true }));
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.__lenis?.scrollTo(0, { duration: 0.9, force: true }));
+  await page.waitForTimeout(2000);
+  log("jump bottom + back →", JSON.stringify(await readHero()));
+
+  // scroll interrupted during the intro, then back up
+  const page2 = await ctx.newPage();
+  await page2.goto(url, { waitUntil: "domcontentloaded" });
+  await page2.waitForTimeout(250);
+  for (let i = 0; i < 8; i++) {
+    await page2.mouse.wheel(0, 300);
+    await page2.waitForTimeout(40);
+  }
+  await page2.waitForTimeout(400);
+  for (let i = 0; i < 16; i++) {
+    await page2.mouse.wheel(0, -300);
+    await page2.waitForTimeout(40);
+  }
+  await page2.waitForTimeout(2200);
+  const state2 = await page2.evaluate(() => {
+    const els = Array.from(document.querySelectorAll(".hero-fade, .hero-rail, .hero-pill"));
+    return {
+      y: Math.round(scrollY),
+      bad: els.filter((el) => {
+        const cs = getComputedStyle(el);
+        return cs.visibility === "hidden" || Number(cs.opacity) < 0.92;
+      }).length,
+    };
+  });
+  log("intro-interrupted down + back →", JSON.stringify(state2));
+  await page2.close();
+  await ctx.close();
+}
+
 // ---------- reduced motion ----------
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });

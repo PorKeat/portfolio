@@ -85,10 +85,15 @@ scripts/
    reduced motion the static images crossfade by CSS instead. The keyboard/touch/hover control is
    a real `<button>` hotspot over the head with `aria-pressed`.
 4. **Motion.** `hero.tsx` runs the GSAP intro (nav, SplitText name, meta, CTAs, stage), then one
-   scrubbed master `ScrollTrigger` timeline: "SENG"/"PORKEAT", meta rows, stats rail, pill and the
-   figure wrapper each leave the viewport at their own speed. The same trigger writes `0..1`
-   progress into a ref the canvas reads every frame, so the halo expands/spins and the figure leans
-   in sync with the DOM. `marquee.tsx` accelerates with scroll velocity and eases back.
+   scrubbed master `ScrollTrigger` timeline per breakpoint: "SENG"/"PORKEAT", meta rows, stats rail,
+   pill and the figure wrapper each leave the viewport at their own speed. The same trigger writes
+   `0..1` progress into a ref the canvas reads every frame, so the halo expands/spins and the
+   figure leans in sync with the DOM. `marquee.tsx` accelerates with scroll velocity and eases back.
+   The intro and the scrub tweens both use explicit `fromTo` values (the scrub fromValues are the
+   resting, visible hero and render with `immediateRender: false`; the stage exit only touches the
+   parallax wrapper), so rewinding or landing at progress 0 always restores the visible hero no
+   matter how fast you scroll back. When the page is reloaded mid-scroll the intro is skipped and
+   the scrub takes over immediately.
 5. **Section parallax.** Work cards drift their screenshots inside the browser frame and move the
    heading against its intro column; Toolbox and Contact use the same opposing-drift pattern
    (`gsap.matchMedia`, desktop amplitudes only). Everything is transform/opacity only and skipped
