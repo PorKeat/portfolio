@@ -147,10 +147,25 @@ export async function POST(request: Request) {
     const json = (await res.json().catch(() => null)) as { success?: boolean | string; message?: string } | null;
     const ok = res.ok && json && String(json.success).toLowerCase() !== "false";
     if (ok) return NextResponse.json({ ok: true });
+    const code = `formsubmit ${res.status}: ${String(json?.message ?? "no message").slice(0, 160)}`;
     console.error("contact: FormSubmit error", res.status, JSON.stringify(json).slice(0, 300));
-    return fail("Couldn't send the message right now. Please email me directly.", 502);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Couldn't send the message right now. Please email me directly.",
+        code,
+      },
+      { status: 502 },
+    );
   } catch (error) {
     console.error("contact: FormSubmit request failed", error);
-    return fail("Couldn't send the message right now. Please email me directly.", 502);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Couldn't send the message right now. Please email me directly.",
+        code: `formsubmit fetch: ${error instanceof Error ? error.message : "unknown"}`.slice(0, 180),
+      },
+      { status: 502 },
+    );
   }
 }
