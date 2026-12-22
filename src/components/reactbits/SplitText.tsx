@@ -351,6 +351,9 @@ const SplitText = ({
 
       const splitInstance = new GSAPSplitText(el, {
         type: splitType,
+        // The surrounding headings provide the accessible name; keep the
+        // decorative split spans free of redundant aria-label attributes.
+        aria: 'none',
         smartWrap: true,
         autoSplit: splitType === 'lines',
         mask: mask ? unit : undefined,

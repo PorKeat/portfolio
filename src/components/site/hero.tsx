@@ -9,6 +9,7 @@ import { useGSAP } from "@gsap/react";
 import {
   ArrowUpRight,
   BriefcaseBusiness,
+  Download,
   GraduationCap,
   MapPin,
   MousePointer2,
@@ -280,6 +281,15 @@ export function Hero() {
               Get in touch
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
+            <a
+              href={site.cv}
+              download="Seng-Porkeat-CV.pdf"
+              type="application/pdf"
+              className="group inline-flex h-12 items-center gap-2 rounded-full border border-ink/15 bg-paper/50 px-5 text-[15px] font-semibold text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-paper"
+            >
+              <Download className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+              Download CV
+            </a>
           </div>
 
           <p className="hero-fade mt-5 hidden items-start gap-2 text-[13.5px] leading-relaxed text-muted-ink xl:mt-4 xl:flex">
@@ -356,12 +366,11 @@ export function Hero() {
         <div className="order-3 mt-auto flex items-end justify-between gap-6 pt-8 xl:hidden">
           <dl className="flex flex-1 items-start justify-between gap-4">
             {stats.map((stat) => (
-              <div key={stat.label}>
-                <dt className="sr-only">{stat.label}</dt>
+              <div key={stat.label} className="flex flex-col-reverse">
+                <dt className="mt-1.5 text-[12.5px] text-muted-ink">{stat.label}</dt>
                 <dd className="font-display text-[36px] leading-none text-ink">
                   <CountUp to={stat.value} duration={1.6} delay={0.6} />
                 </dd>
-                <p className="mt-1.5 text-[12.5px] text-muted-ink">{stat.label}</p>
               </div>
             ))}
           </dl>

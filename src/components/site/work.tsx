@@ -8,7 +8,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { github, repoStats } from "@/data/github";
 import {
   earlierProjects,
@@ -347,31 +346,39 @@ export function Work() {
         </Reveal>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 lg:mt-12">
-          <Tabs value={filter} onValueChange={(value) => setFilter(value as Filter)} className="max-w-full">
-            <TabsList
-              ref={listRef}
-              className="relative isolate h-auto max-w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-full border border-paper/15 bg-transparent p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              <span
-                ref={indicatorRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-0 -z-10 rounded-full bg-paper"
-                style={{ width: 0, height: 0 }}
-              />
-              {projectFilters.map((item) => (
-                <TabsTrigger
+          <div
+            ref={listRef}
+            role="group"
+            aria-label="Filter projects by category"
+            className="relative isolate flex h-auto max-w-full flex-nowrap items-center justify-start gap-1 overflow-x-auto rounded-full border border-paper/15 bg-transparent p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <span
+              ref={indicatorRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 -z-10 rounded-full bg-paper"
+              style={{ width: 0, height: 0 }}
+            />
+            {projectFilters.map((item) => {
+              const active = filter === item.value;
+              return (
+                <button
                   key={item.value}
-                  value={item.value}
-                  className="relative h-9 flex-none rounded-full px-4 text-[13.5px] font-medium text-paper/60 transition-colors after:hidden hover:bg-transparent hover:text-paper data-active:bg-transparent data-active:text-ink"
+                  type="button"
+                  aria-pressed={active}
+                  data-active={active ? "true" : undefined}
+                  onClick={() => setFilter(item.value)}
+                  className={`relative h-9 flex-none cursor-pointer rounded-full px-4 text-[13.5px] font-medium transition-colors duration-300 ${
+                    active ? "text-ink" : "text-paper/60 hover:text-paper"
+                  }`}
                 >
                   {item.label}
                   <span aria-hidden="true" className="ml-1.5 text-[11.5px] tabular-nums opacity-55">
                     {counts[item.value]}
                   </span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+                </button>
+              );
+            })}
+          </div>
           <p className="w-full text-right text-[12.5px] tabular-nums text-dark-muted sm:w-auto sm:text-[13px]" aria-live="polite">
             Showing {filtered.length} of {projects.length} projects
           </p>

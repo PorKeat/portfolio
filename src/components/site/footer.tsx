@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, ArrowUpRight, Clock3 } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Clock3, Download } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -144,9 +144,9 @@ export function Footer() {
           <div ref={markWrapRef} className="overflow-hidden pb-[0.04em] -mb-[0.04em]">
             <p
               ref={wordRef}
-              aria-label="Seng Porkeat"
               className="display-face flex whitespace-nowrap text-[13.1vw] leading-[0.8] text-paper lg:text-[clamp(96px,12.8vw,204px)]"
             >
+              <span className="sr-only">Seng Porkeat</span>
               {WORDMARK.map((char, index) => (
                 <span
                   key={index}
@@ -226,6 +226,17 @@ export function Footer() {
                   className="text-[15.5px] font-medium text-paper/85 transition-colors hover:text-brand"
                 >
                   {site.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={site.cv}
+                  download="Seng-Porkeat-CV.pdf"
+                  type="application/pdf"
+                  className="group inline-flex items-center gap-2.5 text-[15.5px] font-medium text-paper/85 transition-colors hover:text-brand"
+                >
+                  <Download className="size-4 text-paper/55 transition-colors group-hover:text-brand" />
+                  Download CV (PDF)
                 </a>
               </li>
             </ul>

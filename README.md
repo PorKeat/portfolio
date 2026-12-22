@@ -42,7 +42,8 @@ lives in `src/data/site.ts`.
 
 ```
 src/
-  app/                 layout (fonts, metadata), page, globals.css (design tokens), icon.svg
+  app/                 layout (fonts, metadata, robots, manifest), page, not-found, robots.ts,
+                       sitemap.ts, manifest.ts, globals.css (design tokens), icon.svg, apple-icon.png
   components/
     site/              hero (+ WebGL stage), nav, marquee, about, work, toolbox, contact, footer
     reactbits/         vendored React Bits components (reactbits.dev registry, TS + Tailwind)
@@ -53,7 +54,10 @@ public/
   character/           hero-character-masked.webp (poster/fallback), hero-character-face.webp
                        (unmasked face), hero-mask.webp (mask-only RGBA layer)
   projects/            project media (webp, 1440×900)
-  og.jpg               social preview
+  seng-porkeat-cv.pdf  downloadable CV (linked from hero, contact, footer, palette)
+  og.jpg               social preview (1200×630, new brand mark + live repo count)
+  icon-192.png, icon-512.png  PWA manifest icons
+  icon.svg, apple-icon.png    favicon + iOS home-screen icon
 design/                source assets & reproducible tools (not shipped)
   refs/                original portrait
   mask/mask.svg        vector half-face mask (obsidian shell, vermilion emissives)
@@ -138,8 +142,9 @@ scripts/
   and the orange contact field carries a faint dot grid.
 - **Hero:** availability pill is a two-tone capsule (pixel mark + label + ink "Let's talk" chip, no
   green dot). The hover instruction stays quietly under the CTA on desktop (and as a tap chip on the
-  stage for touch); no floating tooltip pops over the portrait. The halo behind the figure is an
-  ember-glow orbit rather than a plain ring.
+  stage for touch); no floating tooltip pops over the portrait. Alongside the orange "Get in touch"
+  button sits a quiet outlined **Download CV** button. The halo behind the figure is an ember-glow
+  orbit rather than a plain ring.
 - **Marquee:** vermilion strip with ink type/stars; slows almost to a stop on hover, accelerates
   with scroll velocity and briefly reverses when scrolling back up.
 - **About:** words ignite `--brand-deep` as the scrub statement passes.
@@ -150,14 +155,15 @@ scripts/
   so the "How I ship" heading is never covered, artefact pieces cascade in when a step becomes
   active, incoming panels settle with a slight scale/opacity and the rail steps are buttons that
   scroll straight to that step.
-- **Work:** filter tabs use a sliding pill with per-category counts; project browser frames tilt
+- **Work:** filter buttons use a sliding pill with per-category counts; project browser frames tilt
   (~4°) with a cursor glare; the case-study dialog is an editorial split (media column / scrollable
   content) with previous/next buttons, `←`/`→` keys and a counter.
 - **Headings:** every section h2 rises out of a clip (`rise-heading.tsx`), matching the hero name.
 - **Contact:** inline "Opening your mail app…" state with spinner; submit button uses dark ink on
   brand for AA contrast on the orange field (focus rings there switch to ink).
 - **Footer:** wordmark rises from a clip on scroll and **pixel-shatters into embers** on hover; the
-  sign-off line shows the live Phnom Penh time + availability.
+  sign-off line shows the live Phnom Penh time + availability, and the Elsewhere list includes
+  Download CV (PDF).
 
 ### Command palette (`⌘K` / `Ctrl+K`)
 
@@ -182,6 +188,23 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
 - Hero image is ~112 KB WebP with alpha; project media are 24–58 KB WebP at 1440×900.
 - No contact backend: the form composes a `mailto:` draft; the email can be copied with one click.
 
+## SEO & sharing
+
+- **Metadata:** unique title/description, canonical URL, Open Graph + Twitter cards, `en_US` locale,
+  explicit `robots` directives (`index, follow`, large image previews, unlimited snippets), theme
+  colour and iOS web-app title. `metadataBase` resolves every relative URL to `https://sengporkeat.com`.
+- **Structured data:** one JSON-LD `@graph` on the home page with `WebSite`, `ProfilePage` and
+  `Person` (job title, location, education, `sameAs`, `knowsAbout`, `subjectOf` → the CV PDF, image
+  and contact email).
+- **Crawlability:** `robots.ts` (allow all + sitemap + host), `sitemap.ts`, and `manifest.ts` with
+  192/512 icons. A styled `not-found.tsx` returns HTTP 404 with `noindex`.
+- **Icons:** `icon.svg` favicon, 180px `apple-icon.png`, 192/512 manifest icons generated from the
+  same vector mark.
+- **Social preview:** `node design/tools/og.mjs` rebuilds `public/og.jpg` using `src/app/icon.svg`
+  and the current repo count from `src/data/github.generated.json`.
+- **CV:** `public/seng-porkeat-cv.pdf` — linked from the hero, contact section, footer and the ⌘K
+  palette with descriptive "Download CV (PDF)" text.
+
 ## Deploy
 
 Live at **https://sengporkeat.com** on Vercel (team `porkeats-projects`, project `portfolio`,
@@ -203,4 +226,5 @@ deploy automatically; manual deploy with `vercel --prod --scope porkeats-project
   KubeView repository cockpit after real pushes, including one failed lint run; source capture at
   `design/raw-projects/lynxci-workspace.png`). Card and dialog media display every screenshot in
   full 16:10 (object-fit, no crop or zoom).
+- CV: Seng Porkeat's supplied PDF (`seng-porkeat-cv.pdf`), served as-is.
 - React Bits components © their authors (reactbits.dev), vendored under `src/components/reactbits`.

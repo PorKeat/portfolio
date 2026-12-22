@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Copy, Hash, Mail } from "lucide-react";
+import { ArrowUpRight, Copy, Download, Hash, Mail } from "lucide-react";
 import { toast } from "sonner";
 import {
   Command,
@@ -58,6 +58,15 @@ export function CommandPalette() {
       .writeText(site.email)
       .then(() => toast.success("Email copied", { description: site.email }))
       .catch(() => toast.error("Couldn't access the clipboard", { description: site.email }));
+  }, []);
+
+  const downloadCv = useCallback(() => {
+    const link = document.createElement("a");
+    link.href = site.cv;
+    link.download = "Seng-Porkeat-CV.pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }, []);
 
   return (
@@ -165,6 +174,15 @@ export function CommandPalette() {
                 <TelegramIcon className={iconClass} />
                 <span className="font-medium">Telegram</span>
                 <CommandShortcut className={shortcutClass}>{site.telegramHandle}</CommandShortcut>
+              </CommandItem>
+              <CommandItem
+                value="download cv resume pdf curriculum vitae"
+                onSelect={() => run(downloadCv)}
+                className={itemClass}
+              >
+                <Download className={iconClass} />
+                <span className="font-medium">Download CV</span>
+                <CommandShortcut className={shortcutClass}>PDF</CommandShortcut>
               </CommandItem>
               <CommandItem
                 value="copy email address clipboard"

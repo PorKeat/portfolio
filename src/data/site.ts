@@ -6,6 +6,7 @@ export const site = {
   location: "Phnom Penh, Cambodia",
   coords: "11.5564° N, 104.9282° E",
   email: "alexkgm2412@gmail.com",
+  cv: "/seng-porkeat-cv.pdf",
   domain: "sengporkeat.com",
   github: "https://github.com/PorKeat",
   githubHandle: "PorKeat",

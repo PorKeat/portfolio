@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, Loader2, Mail, MapPin, Send } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Download, Loader2, Mail, MapPin, Send } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -149,10 +149,21 @@ export function Contact() {
                 ))}
               </div>
 
-              <p className="mt-7 inline-flex items-center gap-2 text-[14.5px] font-medium">
-                <MapPin className="size-4" />
-                {site.location} · GMT+7
-              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[14.5px] font-medium">
+                <p className="inline-flex items-center gap-2">
+                  <MapPin className="size-4" />
+                  {site.location} · GMT+7
+                </p>
+                <a
+                  href={site.cv}
+                  download="Seng-Porkeat-CV.pdf"
+                  type="application/pdf"
+                  className="group inline-flex items-center gap-2 underline decoration-[#180702]/40 decoration-2 underline-offset-4 transition-colors hover:decoration-[#180702]"
+                >
+                  <Download className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+                  Download CV (PDF)
+                </a>
+              </div>
             </Reveal>
           </div>
 

@@ -48,10 +48,25 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Seng Porkeat", url: "https://github.com/PorKeat" }],
   creator: "Seng Porkeat",
+  publisher: "Seng Porkeat",
+  applicationName: "Seng Porkeat",
+  category: "technology",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
     url: "https://sengporkeat.com",
     siteName: "Seng Porkeat",
+    locale: "en_US",
     title: "Seng Porkeat · DevOps & Cloud Engineer",
     description:
       "Kubernetes tooling, CI/CD engines and secret managers, built from Phnom Penh.",
@@ -65,6 +80,11 @@ export const metadata: Metadata = {
     images: ["/og.jpg"],
   },
   alternates: { canonical: "/" },
+  appleWebApp: {
+    capable: true,
+    title: "Seng Porkeat",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
