@@ -49,7 +49,7 @@ function TerminalCard() {
       <div
         className="px-5 py-5 font-mono text-[13px] leading-[1.75] sm:px-6 sm:py-6 sm:text-[14px]"
         role="img"
-        aria-label="Terminal snippet: seng porkeat, DevOps and cloud engineer. Focus: cloud-native, developer tools and secure delivery. Building KubeView, Inko and nexora."
+        aria-label="Terminal snippet: seng porkeat, DevOps and cloud engineer. Focus: cloud-native, developer tools and secure delivery. Building KubeView, Inko and Nexora."
       >
         {terminalLines.map((line) => (
           <div key={line.prompt} className="term-line mb-3 last:mb-0" aria-hidden="true">

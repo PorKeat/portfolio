@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     "Cambodia",
     "KubeView",
     "Inko",
-    "nexora",
+    "Nexora",
     "Orbitask",
     "LynxCI",
   ],

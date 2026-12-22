@@ -42,7 +42,6 @@ function ProjectCard({
 }) {
   const stats = repoStats(project.repoName.split("/")[1] ?? project.slug);
   const reversed = index % 2 === 1;
-  const cardRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const glareRef = useRef<HTMLSpanElement>(null);
 
@@ -78,28 +77,7 @@ function ProjectCard({
     });
   };
 
-  // Layered scroll parallax: the screenshot drifts inside its browser frame.
-  useGSAP(
-    () => {
-      const shot = cardRef.current?.querySelector<HTMLElement>(".project-shot");
-      const frame = cardRef.current?.querySelector<HTMLElement>(".browser-frame");
-      if (!shot || !frame) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.fromTo(
-        shot,
-        { yPercent: -3.6 },
-        {
-          yPercent: 3.6,
-          ease: "none",
-          scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: 1 },
-        },
-      );
-    },
-    { scope: cardRef },
-  );
-
   return (
-    <div ref={cardRef}>
     <SpotlightCard
       theme="dark"
       spotlightColor={project.accent}
@@ -150,15 +128,13 @@ function ProjectCard({
                 </span>
               </div>
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0b0c10]">
-                <div className="project-shot absolute inset-0">
-                  <Image
-                    src={project.image}
-                    alt={project.imageAlt}
-                    fill
-                    sizes="(min-width: 1024px) 56vw, 92vw"
-                    className="scale-[1.09] object-cover object-top transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.125]"
-                  />
-                </div>
+                <Image
+                  src={project.image}
+                  alt={project.imageAlt}
+                  fill
+                  sizes="(min-width: 1024px) 56vw, 92vw"
+                  className="object-cover object-top"
+                />
                 <span
                   className="pointer-events-none absolute inset-0 bg-[#05060a]/0 transition-colors duration-500 group-hover:bg-[#05060a]/20"
                   aria-hidden="true"
@@ -255,7 +231,6 @@ function ProjectCard({
         </div>
       </article>
     </SpotlightCard>
-    </div>
   );
 }
 
@@ -447,17 +422,18 @@ export function Work() {
         >
           {active && (
             <>
-              {/* Editorial split: full-bleed media column on desktop */}
-              <div className="relative hidden min-h-[560px] overflow-hidden bg-ink md:block">
+              {/* Editorial split: full screenshot letterboxed on a dark stage */}
+              <div className="relative hidden min-h-[560px] flex-col items-center justify-center overflow-hidden bg-[#07090f] md:flex">
                 <Image
                   src={active.image}
                   alt={active.imageAlt}
-                  fill
+                  width={1440}
+                  height={900}
                   sizes="(min-width: 768px) 46vw, 100vw"
-                  className="object-cover object-top"
+                  className="h-auto w-full object-contain"
                 />
                 <span
-                  className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/70 via-black/20 to-transparent px-5 pb-4 pt-16 text-[12px] font-medium text-paper/85"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-[#07090f] via-[#07090f]/75 to-transparent px-5 pb-4 pt-14 text-[12px] font-medium text-paper/85"
                   aria-hidden="true"
                 >
                   <span className="font-mono">{active.repoName}</span>
@@ -465,13 +441,13 @@ export function Work() {
                 </span>
               </div>
               <div className="max-h-[88svh] overflow-y-auto p-6 sm:p-8">
-                <div className="relative -mx-6 -mt-6 mb-6 aspect-[16/9] overflow-hidden bg-ink sm:-mx-8 sm:-mt-8 md:hidden">
+                <div className="relative -mx-6 -mt-6 mb-6 aspect-[16/10] overflow-hidden bg-[#07090f] sm:-mx-8 sm:-mt-8 md:hidden">
                   <Image
                     src={active.image}
                     alt={active.imageAlt}
                     fill
                     sizes="100vw"
-                    className="object-cover object-top"
+                    className="object-contain"
                   />
                 </div>
                 <p className="text-[13px] font-medium text-brand-deep">

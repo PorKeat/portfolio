@@ -47,6 +47,8 @@ function shortDate(iso: string) {
 }
 
 const FOCUS_SLUGS = ["kubeview", "inko", "nexora", "orbitask"];
+const REPO_LABELS = new Map(projects.map((project) => [project.slug, project.name]));
+const repoLabel = (repo: string) => REPO_LABELS.get(repo.toLowerCase()) ?? repo;
 const focusProjects = FOCUS_SLUGS.map((slug) => projects.find((project) => project.slug === slug)).filter(
   (project): project is (typeof projects)[number] => Boolean(project),
 );
@@ -242,10 +244,10 @@ export function StatusBand() {
                       target="_blank"
                       rel="noreferrer"
                       className="group mt-2 block"
-                      aria-label={`Last commit in ${latest.repo}: ${latest.message}`}
+                      aria-label={`Last commit in ${repoLabel(latest.repo)}: ${latest.message}`}
                     >
                       <span className="block font-display text-[clamp(34px,3.2vw,46px)] leading-none text-paper transition-colors group-hover:text-brand">
-                        {latest.repo}
+                        {repoLabel(latest.repo)}
                       </span>
                       <span className="mt-2.5 block text-[12.5px] leading-relaxed text-paper/65">
                         {shortDate(latest.date)} · {latest.sha}
@@ -324,8 +326,8 @@ export function StatusBand() {
                         rel="noreferrer"
                         className="group grid grid-cols-[auto_1fr_auto] items-baseline gap-x-3 gap-y-0.5 py-3.5 sm:gap-x-4"
                       >
-                        <span className="w-[74px] truncate font-mono text-[12px] text-muted-ink">
-                          {item.repo}
+                        <span className="w-[74px] truncate text-[12px] font-semibold text-muted-ink">
+                          {repoLabel(item.repo)}
                         </span>
                         <span
                           className="truncate text-[14.5px] font-medium text-ink transition-colors group-hover:text-brand-deep"

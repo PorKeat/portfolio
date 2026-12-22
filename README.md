@@ -57,7 +57,8 @@ public/
 design/                source assets & reproducible tools (not shipped)
   refs/                original portrait
   mask/mask.svg        vector half-face mask (obsidian shell, vermilion emissives)
-  covers/              Inko & LynxCI editorial covers (SVG → webp)
+  covers/              LynxCI cover + Orbitask app-UI mock (orbitask.mjs, follows BRAND.md)
+  raw-projects/        source screenshots (incl. inko-app.png captured from the live /app)
   tools/               prepare-character.mjs (rebuilds every hero asset), cutout.swift (Vision
                        subject lift), compose.mjs, clean-cutout2.mjs, og.mjs
 scripts/
@@ -179,6 +180,8 @@ replacing the previous `Resonance` build. `metadataBase` and canonical URLs assu
 ## Credits
 
 - Portrait & character concept: provided by Seng Porkeat; mask vector and composite by this project.
-- Project visuals: screenshots/marketing art from the KubeView, nexora, Orbitask and Shachi
-  repositories; Inko and LynxCI covers drawn for this site (`design/covers`).
+- Project visuals: real screenshots of KubeView, Nexora, Shachi and the Inko app (captured from
+  `/app` with the Properties sidebar and sample board open). Orbitask (`covers/orbitask.mjs`) and
+  LynxCI covers are UI mocks drawn for this site; Orbitask uses the repo's brand mark and palette.
+  Card and dialog media display every screenshot in full 16:10 (object-fit, no crop or zoom).
 - React Bits components © their authors (reactbits.dev), vendored under `src/components/reactbits`.

@@ -68,7 +68,7 @@ export const aboutFacts = [
 export const terminalLines: { prompt?: string; text: string; tone?: "accent" | "muted" }[] = [
   { prompt: "whoami", text: "seng porkeat, DevOps & cloud engineer" },
   { prompt: "kubectl get focus", text: "cloud-native   developer-tools   secure-delivery" },
-  { prompt: "cat now.txt", text: "building KubeView, Inko & nexora" },
+  { prompt: "cat now.txt", text: "building KubeView, Inko & Nexora" },
   { prompt: "curl status", text: "open to new opportunities", tone: "accent" },
 ];
 

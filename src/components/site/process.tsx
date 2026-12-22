@@ -13,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const BRIEFS = [
   { project: "KubeView", accent: "#f08a42", brief: "“Kubernetes in full view, with no agent in the cluster.”" },
-  { project: "nexora", accent: "#ff7a3d", brief: "“No more secrets pasted into chat.”" },
+  { project: "Nexora", accent: "#ff7a3d", brief: "“No more secrets pasted into chat.”" },
   { project: "Inko", accent: "#3d7bff", brief: "“A whiteboard that gets out of the way.”" },
 ];
 

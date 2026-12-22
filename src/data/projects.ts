@@ -67,14 +67,14 @@ export const projects: Project[] = [
     stack: ["Next.js", "React 19", "TypeScript", "React Bits", "GSAP", "Excalidraw"],
     repo: "https://github.com/PorKeat/Inko",
     repoName: "PorKeat/Inko",
-    image: "/projects/inko.webp",
+    image: "/projects/inko-app.webp",
     imageAlt:
-      "Inko cover: the headline “Ideas, drawn in ink.” beside a whiteboard card with sticky notes, a checklist frame and a remote cursor.",
+      "Inko whiteboard app: the Properties sidebar open beside a sample flowchart board titled “Plan it in Inko”.",
     accent: "#3d7bff",
   },
   {
     slug: "nexora",
-    name: "nexora",
+    name: "Nexora",
     tagline: "Create once. Synchronize everywhere.",
     kind: "Secrets & environment config platform",
     year: "2026",
@@ -82,7 +82,7 @@ export const projects: Project[] = [
     summary:
       "Self-hosted environment and secret management: encrypted, versioned and auditable, with a Spring Boot API, Next.js dashboard and Go CLI.",
     description:
-      "nexora is a three-language monorepo for teams tired of chat-pasted credentials. It stores environment variables across environments with envelope encryption, snapshots and a CLI that syncs into CI.",
+      "Nexora is a three-language monorepo for teams tired of chat-pasted credentials. It stores environment variables across environments with envelope encryption, snapshots and a CLI that syncs into CI.",
     highlights: [
       "AES-256-GCM envelope encryption with per-org keys and an optional Vault Transit KEK.",
       "Immutable snapshots with rollback, per-variable history and masked secret values.",
@@ -94,7 +94,7 @@ export const projects: Project[] = [
     repoName: "PorKeat/nexora",
     image: "/projects/nexora.webp",
     imageAlt:
-      "nexora dashboard in dark mode showing a secrets overview table across Development, Staging and Production environments.",
+      "Nexora dashboard in dark mode showing a secrets overview table across Development, Staging and Production environments.",
     accent: "#ff7a3d",
   },
   {
@@ -118,9 +118,9 @@ export const projects: Project[] = [
     repo: "https://github.com/PorKeat/orbitask",
     repoName: "PorKeat/orbitask",
     live: "https://orbitask.unity-workspace.com",
-    image: "/projects/orbitask.webp",
+    image: "/projects/orbitask-board.webp",
     imageAlt:
-      "Orbitask brand artwork: “Boards that move with you.” beside a dark kanban board with Backlog, In progress and Done columns.",
+      "Orbitask board in dark mode: Backlog, In progress and Done columns with tagged cards, a sprint pill and the workspace sidebar.",
     accent: "#8b5cf6",
   },
   {
