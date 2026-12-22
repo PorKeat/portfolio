@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const AVATAR_ALT =
-  "Glitched portrait of Seng Porkeat wearing an obsidian monster mask with curved horns, glowing vermilion cracks and a wide fanged maw.";
+  "Glitched portrait of Seng Porkeat wearing a full crimson-and-obsidian oni mask with huge curved horns, burning eyes and a wide fanged maw.";
 
 export default function NotFound() {
   return (
@@ -78,7 +78,7 @@ export default function NotFound() {
           <figure className="glitch-avatar group w-full max-w-[300px] sm:max-w-[350px] lg:max-w-[420px]">
             <div className="glitch-avatar__frame aspect-[4/5]">
               <Image
-                src="/character/monster-avatar.webp"
+                src="/character/oni-avatar.webp"
                 alt={AVATAR_ALT}
                 fill
                 priority
@@ -87,7 +87,7 @@ export default function NotFound() {
               />
               <span className="glitch-layer glitch-layer--r" aria-hidden="true">
                 <Image
-                  src="/character/monster-avatar.webp"
+                  src="/character/oni-avatar.webp"
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 420px, 90vw"
@@ -96,7 +96,7 @@ export default function NotFound() {
               </span>
               <span className="glitch-layer glitch-layer--c" aria-hidden="true">
                 <Image
-                  src="/character/monster-avatar.webp"
+                  src="/character/oni-avatar.webp"
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 420px, 90vw"

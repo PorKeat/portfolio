@@ -53,7 +53,7 @@ src/
 public/
   character/           hero-character-masked.webp (poster/fallback), hero-character-face.webp
                        (unmasked face), hero-mask.webp (mask-only RGBA layer),
-                       monster-avatar.webp (404 horned/fanged glitch avatar, 880×1100)
+                       oni-avatar.webp (404 full crimson/obsidian demon-mask glitch avatar, 880×1100)
   projects/            project media (webp, 1440×900)
   seng-porkeat-cv.pdf  downloadable CV (linked from hero, contact, footer, palette)
   og.jpg               social preview (1200×630, new brand mark + live repo count)
@@ -66,7 +66,7 @@ design/                source assets & reproducible tools (not shipped)
                        LynxCI local workspace)
   tools/               prepare-character.mjs (rebuilds every hero asset), cutout.swift (Vision
                        subject lift), compose.mjs, clean-cutout2.mjs, og.mjs,
-                       monster-avatar.mjs (masked portrait + SVG horns/maw/cracks → 404 avatar)
+                       monster-avatar.mjs (portrait + full crimson oni SVG mask → 404 avatar)
 scripts/
   fetch-github.mjs     gh → src/data/github.generated.json
   shots.mjs, qa.mjs    Playwright visual / interaction QA helpers (dev only)
@@ -200,8 +200,8 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
   and contact email).
 - **Crawlability:** `robots.ts` (allow all + sitemap + host), `sitemap.ts`, and `manifest.ts` with
   192/512 icons. A styled `not-found.tsx` returns HTTP 404 with `noindex`: editorial 404 copy on the
-  left and a right-hand **glitch avatar** (monster-mask portrait with curved obsidian horns, ember
-  fissures and a fanged vermilion maw). CSS paints two RGB-split channel layers over the image with
+  left and a right-hand **glitch avatar** (portrait under a full crimson-and-obsidian oni mask with
+  huge curved horns, burning eyes, carved cheek ridges and a fanged maw). CSS paints two RGB-split channel layers over the image with
   slice bursts, a scanline sweep, HUD chips (`SIGNAL LOST`, `IDENTITY // CORRUPTED`) and a hover
   glitch surge; reduced motion keeps a static split. Rebuild the portrait with
   `node design/tools/monster-avatar.mjs`.
@@ -234,6 +234,7 @@ deploy automatically; manual deploy with `vercel --prod --scope porkeats-project
   `design/raw-projects/lynxci-workspace.png`). Card and dialog media display every screenshot in
   full 16:10 (object-fit, no crop or zoom).
 - CV: Seng Porkeat's supplied PDF (`seng-porkeat-cv.pdf`), served as-is.
-- 404 monster avatar: composed from the project's masked portrait and a hand-drawn SVG overlay
-  (horns, fanged maw, glowing cracks, ember seams); reproducible with `design/tools/monster-avatar.mjs`.
+- 404 oni avatar: composed from the project's masked portrait and a hand-drawn SVG overlay (full
+  crimson faceplate, huge black horns, glowing eyes, fanged maw, third-eye gem); reproducible with
+  `design/tools/monster-avatar.mjs`.
 - React Bits components © their authors (reactbits.dev), vendored under `src/components/reactbits`.
