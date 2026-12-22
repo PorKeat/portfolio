@@ -130,7 +130,7 @@ scripts/
    under reduced motion the panels stack and reveal in place.
 7. **Toolbox (`#toolbox`)** — live language split, skill groups, open-source counters.
 8. **Contact (`#contact`)** — orange field, copy-email, real message form (`POST /api/contact` →
-   Resend / FormSubmit, honeypot + rate limit + mailto fallback), socials, CV download.
+   Resend, honeypot + rate limit + mailto fallback), socials, CV download.
 9. **Footer** — giant wordmark, links, back to top.
 
 ### UI polish layer
@@ -199,12 +199,13 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
 - Keyboard: skip link, visible focus rings, Radix dialogs/sheets/tabs with titles and labels.
 - Hero image is ~112 KB WebP with alpha; project media are 24–58 KB WebP at 1440×900.
 - Contact form: `POST /api/contact` validates name/email/message, drops honeypot/speedy submissions
-  silently, rate-limits 5 requests per 10 minutes per IP, and sends with Resend when
-  `RESEND_API_KEY` is set (optional `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`, default inbox
-  `alexkgm2412@gmail.com`). With no key it falls back to FormSubmit AJAX for that inbox (one-time
-  activation email required). Failure returns a mailto fallback; the email can still be copied in
-  one click. Set `RESEND_API_KEY` (and verify sengporkeat.com in Resend, then
-  `CONTACT_FROM_EMAIL="Seng Porkeat <contact@sengporkeat.com>"`) for production delivery.
+  silently, rate-limits 5 requests per 10 minutes per IP, and sends via **Resend** to
+  `alexkgm2412@gmail.com` (override with `CONTACT_TO_EMAIL`). Required env: `RESEND_API_KEY`.
+  Optional: `CONTACT_FROM_EMAIL` (defaults to `Seng Porkeat Portfolio <onboarding@resend.dev>`,
+  which Resend only delivers to the account owner's inbox — verify `sengporkeat.com` in Resend and
+  switch to `Seng Porkeat <contact@sengporkeat.com>` for any recipient) and `RESEND_API_URL` (for
+  local mock testing). Without the key the API answers 503 and the client shows a prefilled mailto
+  fallback; the email can also be copied in one click.
 
 ## SEO & sharing
 

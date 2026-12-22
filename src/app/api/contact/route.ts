@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 
-
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL || "alexkgm2412@gmail.com";
 const FROM_EMAIL =
   process.env.CONTACT_FROM_EMAIL || "Seng Porkeat Portfolio <onboarding@resend.dev>";
+const RESEND_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails";
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 5;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -63,7 +63,9 @@ export async function POST(request: Request) {
 
   // Honeypot field filled or submitted impossibly fast: pretend success, drop it.
   if (company) return NextResponse.json({ ok: true });
-  if (Number.isFinite(elapsedMs) && elapsedMs > 0 && elapsedMs < 700) return NextResponse.json({ ok: true });
+  if (Number.isFinite(elapsedMs) && elapsedMs > 0 && elapsedMs < 700) {
+    return NextResponse.json({ ok: true });
+  }
 
   if (!name || name.length > 120) return fail("Please add your name.");
   if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
@@ -73,9 +75,17 @@ export async function POST(request: Request) {
     return fail("Please write a slightly longer message (5–5000 characters).");
   }
 
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  if (!resendKey) {
+    return fail(
+      "Email delivery isn't configured yet. Please email me directly using the link below.",
+      503,
+    );
+  }
+
   const subject = `Portfolio enquiry from ${name}`;
   const text = [
-    `New message from sengporkeat.com`,
+    "New message from sengporkeat.com",
     "",
     `Name: ${name}`,
     `Email: ${email}`,
@@ -91,81 +101,31 @@ export async function POST(request: Request) {
       <div style="border-top:1px solid #e5e1d8;padding-top:16px;white-space:pre-wrap">${escapeHtml(message)}</div>
     </div>`;
 
-  const resendKey = process.env.RESEND_API_KEY?.trim();
-
-  if (resendKey) {
-    try {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: FROM_EMAIL,
-          to: [TO_EMAIL],
-          reply_to: email,
-          subject,
-          text,
-          html,
-        }),
-        signal: AbortSignal.timeout(12_000),
-      });
-      if (!res.ok) {
-        const detail = (await res.text()).slice(0, 300);
-        console.error("contact: Resend error", res.status, detail);
-        return fail("Couldn't send the message right now. Please email me directly.", 502);
-      }
-      return NextResponse.json({ ok: true });
-    } catch (error) {
-      console.error("contact: Resend request failed", error);
-      return fail("Couldn't send the message right now. Please email me directly.", 502);
-    }
-  }
-
-  // No Resend key configured yet: try FormSubmit (requires one-time inbox activation).
   try {
-    const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(TO_EMAIL)}`, {
+    const res = await fetch(RESEND_URL, {
       method: "POST",
       headers: {
+        Authorization: `Bearer ${resendKey}`,
         "Content-Type": "application/json",
-        Accept: "application/json",
-        Origin: "https://sengporkeat.com",
-        Referer: "https://sengporkeat.com/",
       },
       body: JSON.stringify({
-        name,
-        email,
-        message,
-        _subject: subject,
-        _template: "table",
-        _captcha: "false",
-        _replyto: email,
+        from: FROM_EMAIL,
+        to: [TO_EMAIL],
+        reply_to: email,
+        subject,
+        text,
+        html,
       }),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(12_000),
     });
-    const json = (await res.json().catch(() => null)) as { success?: boolean | string; message?: string } | null;
-    const ok = res.ok && json && String(json.success).toLowerCase() !== "false";
-    if (ok) return NextResponse.json({ ok: true });
-    const code = `formsubmit ${res.status}: ${String(json?.message ?? "no message").slice(0, 160)}`;
-    console.error("contact: FormSubmit error", res.status, JSON.stringify(json).slice(0, 300));
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "Couldn't send the message right now. Please email me directly.",
-        code,
-      },
-      { status: 502 },
-    );
+    if (!res.ok) {
+      const detail = (await res.text()).slice(0, 300);
+      console.error("contact: Resend error", res.status, detail);
+      return fail("Couldn't send the message right now. Please email me directly.", 502);
+    }
+    return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("contact: FormSubmit request failed", error);
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "Couldn't send the message right now. Please email me directly.",
-        code: `formsubmit fetch: ${error instanceof Error ? error.message : "unknown"}`.slice(0, 180),
-      },
-      { status: 502 },
-    );
+    console.error("contact: Resend request failed", error);
+    return fail("Couldn't send the message right now. Please email me directly.", 502);
   }
 }
