@@ -132,7 +132,7 @@ function ProjectCard({
                   alt={project.imageAlt}
                   fill
                   sizes="(min-width: 1024px) 56vw, 92vw"
-                  className="object-cover object-top"
+                  className="work-shot object-cover object-top"
                 />
                 <span
                   className="pointer-events-none absolute inset-0 bg-[#05060a]/0 transition-colors duration-500 group-hover:bg-[#05060a]/20"
@@ -239,6 +239,8 @@ export function Work() {
   const sectionRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const firstCardPass = useRef(true);
   const activeIndex = active ? projects.findIndex((project) => project.slug === active.slug) : -1;
 
   const counts = useMemo(() => {
@@ -281,7 +283,8 @@ export function Work() {
     };
   }, [filter]);
 
-  // Opposing drift on the section heading vs. the intro column.
+  // Opposing drift on the section heading vs. the intro column + scrubbed
+  // depth inside every project frame.
   useGSAP(
     () => {
       const section = sectionRef.current;
@@ -295,8 +298,57 @@ export function Work() {
       };
       gsap.fromTo(".work-title", { y: 36 }, { y: -36, ...pass });
       gsap.fromTo(".work-lead", { y: 64 }, { y: -18, ...pass });
+
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 768px)", () => {
+        const shots = gsap.utils.toArray<HTMLElement>(".work-shot");
+        shots.forEach((img) => {
+          const frame = img.closest(".browser-frame");
+          if (!frame) return;
+          gsap.fromTo(
+            img,
+            { yPercent: -3, scale: 1.07 },
+            {
+              yPercent: 3,
+              scale: 1.03,
+              ease: "none",
+              scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: 1 },
+            },
+          );
+        });
+      });
+      return () => mm.revert();
     },
     { scope: sectionRef },
+  );
+
+  // Project cards enter with a deeper stagger; filter changes replay the wave.
+  useGSAP(
+    () => {
+      const grid = gridRef.current;
+      if (!grid) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const cards = Array.from(grid.querySelectorAll<HTMLElement>(".work-card"));
+      if (!cards.length) return;
+      const firstPass = firstCardPass.current;
+      firstCardPass.current = false;
+      gsap.fromTo(
+        cards,
+        { y: 48, autoAlpha: 0, scale: 0.985 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          scale: 1,
+          duration: 0.95,
+          ease: "expo.out",
+          stagger: 0.09,
+          ...(firstPass
+            ? { scrollTrigger: { trigger: grid, start: "top 88%", once: true } }
+            : { delay: 0.04 }),
+        },
+      );
+    },
+    { scope: gridRef, dependencies: [filter], revertOnUpdate: true },
   );
 
   const filtered = useMemo(
@@ -384,11 +436,11 @@ export function Work() {
           </p>
         </div>
 
-        <div className="mt-10 space-y-6 lg:mt-12 lg:space-y-8">
+        <div ref={gridRef} className="mt-10 space-y-6 lg:mt-12 lg:space-y-8">
           {filtered.map((project, index) => (
-            <Reveal key={`${filter}-${project.slug}`} y={38} duration={1} start="top 92%">
+            <div key={`${filter}-${project.slug}`} className="work-card">
               <ProjectCard project={project} index={index} onOpen={setActive} />
-            </Reveal>
+            </div>
           ))}
         </div>
 
@@ -425,12 +477,15 @@ export function Work() {
               stepProject(-1);
             }
           }}
-          className="max-h-[88svh] gap-0 overflow-hidden rounded-2xl bg-paper p-0 text-ink ring-0 [&_[data-slot=dialog-close]]:top-3 [&_[data-slot=dialog-close]]:right-3 [&_[data-slot=dialog-close]]:z-20 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:bg-ink [&_[data-slot=dialog-close]]:text-paper [&_[data-slot=dialog-close]]:hover:bg-brand [&_[data-slot=dialog-close]]:hover:text-brand-ink sm:max-w-4xl md:grid md:grid-cols-[0.95fr_1.05fr]"
+          className="max-h-[88svh] gap-0 overflow-hidden rounded-2xl bg-paper p-0 text-ink ring-0 duration-300 [&_[data-slot=dialog-close]]:top-3 [&_[data-slot=dialog-close]]:right-3 [&_[data-slot=dialog-close]]:z-20 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:bg-ink [&_[data-slot=dialog-close]]:text-paper [&_[data-slot=dialog-close]]:hover:bg-brand [&_[data-slot=dialog-close]]:hover:text-brand-ink sm:max-w-4xl md:grid md:grid-cols-[0.95fr_1.05fr]"
         >
           {active && (
             <>
               {/* Editorial split: full screenshot letterboxed on a dark stage */}
-              <div className="relative hidden min-h-[560px] flex-col items-center justify-center overflow-hidden bg-[#07090f] md:flex">
+              <div
+                key={`media-${active.slug}`}
+                className="case-media relative hidden min-h-[560px] flex-col items-center justify-center overflow-hidden bg-[#07090f] md:flex"
+              >
                 <Image
                   src={active.image}
                   alt={active.imageAlt}
@@ -447,7 +502,7 @@ export function Work() {
                   <span className="tabular-nums">{active.year}</span>
                 </span>
               </div>
-              <div className="max-h-[88svh] overflow-y-auto p-6 sm:p-8">
+              <div key={`body-${active.slug}`} className="case-body max-h-[88svh] overflow-y-auto p-6 sm:p-8">
                 <div className="relative -mx-6 -mt-6 mb-6 aspect-[16/10] overflow-hidden bg-[#07090f] sm:-mx-8 sm:-mt-8 md:hidden">
                   <Image
                     src={active.image}

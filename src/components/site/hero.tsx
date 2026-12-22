@@ -108,6 +108,28 @@ export function Hero() {
     };
   }, []);
 
+  // Desktop pointer depth: the copy column leans a few pixels with the cursor.
+  useEffect(() => {
+    const copy = sectionRef.current?.querySelector<HTMLElement>(".hero-copy");
+    if (!copy) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(min-width: 1280px) and (pointer: fine)").matches) return;
+    const xTo = gsap.quickTo(copy, "x", { duration: 0.9, ease: "power3.out" });
+    const yTo = gsap.quickTo(copy, "y", { duration: 0.9, ease: "power3.out" });
+    const onMove = (event: PointerEvent) => {
+      const nx = (event.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (event.clientY / window.innerHeight - 0.5) * 2;
+      xTo(nx * -7);
+      yTo(ny * -5);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      gsap.killTweensOf(copy);
+      gsap.set(copy, { clearProps: "transform" });
+    };
+  }, []);
+
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
       const next = pointerRef.current;

@@ -231,6 +231,14 @@ export function Process() {
       const playStep = (index: number) => {
         const panel = panels[index];
         if (!panel) return;
+        const numeral = panel.querySelector<HTMLElement>(".step-numeral");
+        if (numeral) {
+          gsap.fromTo(
+            numeral,
+            { yPercent: 22, autoAlpha: 0.35 },
+            { yPercent: 0, autoAlpha: 1, duration: 0.65, ease: "power3.out", overwrite: true },
+          );
+        }
         const items = panel.querySelectorAll<HTMLElement>(".art-item");
         if (!items.length) return;
         gsap.fromTo(
@@ -303,8 +311,23 @@ export function Process() {
           // The incoming panel settles in with a touch of depth.
           tl.fromTo(
             panels[i],
-            { scale: 0.965, autoAlpha: 0.55 },
-            { scale: 1, autoAlpha: 1, duration: 0.4, ease: "power2.out", immediateRender: false },
+            {
+              scale: 0.965,
+              autoAlpha: 0.55,
+              rotationY: -5,
+              clipPath: "inset(0% 0% 0% 9%)",
+              transformPerspective: 1100,
+              transformOrigin: "50% 50%",
+            },
+            {
+              scale: 1,
+              autoAlpha: 1,
+              rotationY: 0,
+              clipPath: "inset(0% 0% 0% 0%)",
+              duration: 0.4,
+              ease: "power2.out",
+              immediateRender: false,
+            },
             i - 0.4,
           );
         }
@@ -313,7 +336,7 @@ export function Process() {
 
         return () => {
           gsap.set(track, { clearProps: "transform" });
-          gsap.set(panels, { clearProps: "transform,opacity,visibility" });
+          gsap.set(panels, { clearProps: "transform,opacity,visibility,clipPath" });
           lastActiveRef.current = -1;
           stRef.current = null;
           jumpRef.current = () => {};
@@ -375,7 +398,7 @@ export function Process() {
                   <div className="relative lg:w-[44%]">
                     <span
                       aria-hidden="true"
-                      className="display-face pointer-events-none block select-none text-[clamp(92px,11.5vw,180px)] leading-[0.74] tracking-[-0.02em] text-paper/[0.1]"
+                      className="step-numeral will-change-transform display-face pointer-events-none block select-none text-[clamp(92px,11.5vw,180px)] leading-[0.74] tracking-[-0.02em] text-paper/[0.1]"
                     >
                       {step.id}
                     </span>

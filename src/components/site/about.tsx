@@ -28,6 +28,22 @@ function TerminalCard() {
         stagger: 0.16,
         scrollTrigger: { trigger: el, start: "top 78%", once: true },
       });
+
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
+        gsap.fromTo(
+          el,
+          { rotationX: 7, scale: 0.975, transformPerspective: 950, transformOrigin: "50% 100%" },
+          {
+            rotationX: 0,
+            scale: 1,
+            duration: 1.15,
+            ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 86%", once: true },
+          },
+        );
+      });
+      return () => mm.revert();
     },
     { scope: ref },
   );
@@ -72,8 +88,45 @@ function TerminalCard() {
 }
 
 export function About() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      gsap.from(".fact-row", {
+        x: 26,
+        autoAlpha: 0,
+        duration: 0.7,
+        ease: "power3.out",
+        stagger: 0.09,
+        scrollTrigger: { trigger: ".about-facts", start: "top 86%", once: true },
+      });
+
+      gsap.from(".about-edu > *", {
+        y: 24,
+        autoAlpha: 0,
+        duration: 0.75,
+        ease: "power3.out",
+        stagger: 0.08,
+        scrollTrigger: { trigger: ".about-edu", start: "top 86%", once: true },
+      });
+      gsap.from(".edu-item", {
+        x: 22,
+        autoAlpha: 0,
+        duration: 0.62,
+        ease: "power3.out",
+        stagger: 0.11,
+        scrollTrigger: { trigger: ".about-edu", start: "top 84%", once: true },
+      });
+    },
+    { scope: sectionRef },
+  );
+
   return (
-    <section id="about" className="section-pad relative scroll-mt-4 bg-paper">
+    <section id="about" ref={sectionRef} className="section-pad relative scroll-mt-4 bg-paper">
       <div className="frame">
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
           <RiseHeading as="h2" className="display-face text-[clamp(46px,6vw,84px)]">
@@ -103,16 +156,19 @@ export function About() {
             </ScrollReveal>
           </div>
 
-          <Reveal className="lg:col-span-4 lg:pl-4" stagger={0.07}>
+          <div className="about-facts lg:col-span-4 lg:pl-4">
             {aboutFacts.map((fact) => (
-              <div key={fact.label} className="border-t hairline pt-3.5 pb-5 first:border-t-0 first:pt-0">
+              <div
+                key={fact.label}
+                className="fact-row border-t hairline pt-3.5 pb-5 first:border-t-0 first:pt-0"
+              >
                 <p className="text-[12.5px] font-medium tracking-[0.02em] text-muted-ink">
                   {fact.label}
                 </p>
                 <p className="mt-1.5 text-[15px] font-medium leading-snug text-ink">{fact.value}</p>
               </div>
             ))}
-          </Reveal>
+          </div>
         </div>
 
         <div className="mt-16 grid gap-12 lg:grid-cols-12 lg:gap-14">
@@ -120,14 +176,17 @@ export function About() {
             <TerminalCard />
           </Reveal>
 
-          <Reveal className="lg:col-span-5" y={34} delay={0.08}>
+          <div className="about-edu lg:col-span-5">
             <h3 className="text-[18px] font-semibold tracking-[-0.01em]">Education</h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-muted-ink">
               MIS at SETEC Institute · Software Expert Training at ISTAD.
             </p>
             <ol className="mt-6">
               {education.map((item) => (
-                <li key={item.year} className="grid grid-cols-[68px_1fr] gap-4 border-t hairline py-4 first:border-t-0 first:pt-0">
+                <li
+                  key={item.year}
+                  className="edu-item grid grid-cols-[68px_1fr] gap-4 border-t hairline py-4 first:border-t-0 first:pt-0"
+                >
                   <span className="font-display text-[28px] leading-none text-brand-deep">{item.year}</span>
                   <div>
                     <p className="text-[15.5px] font-semibold leading-snug">
@@ -138,7 +197,7 @@ export function About() {
                 </li>
               ))}
             </ol>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

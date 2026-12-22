@@ -45,6 +45,16 @@ export function Contact() {
       const section = sectionRef.current;
       if (!section) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.from(".contact-chip", {
+        y: 16,
+        scale: 0.94,
+        autoAlpha: 0,
+        duration: 0.55,
+        ease: "power3.out",
+        stagger: 0.07,
+        scrollTrigger: { trigger: ".contact-chips", start: "top 92%", once: true },
+      });
+
       const mm = gsap.matchMedia();
       mm.add("(min-width: 1024px)", () => {
         const pass = {
@@ -53,6 +63,19 @@ export function Contact() {
         };
         gsap.fromTo(".contact-copy", { y: 30 }, { y: -18, ...pass });
         gsap.fromTo(".contact-card", { y: 62 }, { y: -28, ...pass });
+        gsap.fromTo(".contact-glow-a", { x: -40, y: 30 }, { x: 40, y: -30, ...pass });
+        gsap.fromTo(".contact-glow-b", { x: 40, y: -20 }, { x: -40, y: 30, ...pass });
+        gsap.fromTo(
+          ".contact-form",
+          { rotationX: 7, y: 26, transformPerspective: 1000, transformOrigin: "50% 0%" },
+          {
+            rotationX: 0,
+            y: 0,
+            duration: 1.05,
+            ease: "power3.out",
+            scrollTrigger: { trigger: ".contact-form", start: "top 86%", once: true },
+          },
+        );
       });
       return () => mm.revert();
     },
@@ -128,7 +151,15 @@ export function Contact() {
 
   return (
     <section id="contact" ref={sectionRef} className="field-brand section-pad relative overflow-hidden">
-      <div className="frame">
+      <div
+        aria-hidden="true"
+        className="contact-glow-a pointer-events-none absolute -left-24 top-10 size-[420px] rounded-full bg-[#ffd7ad]/25 blur-[110px]"
+      />
+      <div
+        aria-hidden="true"
+        className="contact-glow-b pointer-events-none absolute -right-24 bottom-0 size-[460px] rounded-full bg-[#ffcf9f]/20 blur-[120px]"
+      />
+      <div className="frame relative z-10">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left: statement + channels */}
           <div className="contact-copy lg:col-span-7">
@@ -170,14 +201,14 @@ export function Contact() {
                 </button>
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-2.5">
+              <div className="contact-chips mt-6 flex flex-wrap gap-2.5">
                 {socials.map(({ label, handle, href, Icon }) => (
                   <a
                     key={label}
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    className="group inline-flex items-center gap-2.5 rounded-full bg-ink py-3 pl-4 pr-5 text-[14px] font-medium text-paper transition-colors hover:bg-paper hover:text-ink"
+                    className="contact-chip group inline-flex items-center gap-2.5 rounded-full bg-ink py-3 pl-4 pr-5 text-[14px] font-medium text-paper transition-colors hover:bg-paper hover:text-ink"
                   >
                     <Icon className="size-4" />
                     <span>{label}</span>
@@ -210,7 +241,7 @@ export function Contact() {
             <form
               onSubmit={handleSubmit}
               aria-busy={status === "sending"}
-              className="relative rounded-3xl bg-paper p-6 text-ink shadow-[0_36px_80px_-44px_rgba(24,7,2,0.55)] sm:p-8"
+              className="contact-form relative rounded-3xl bg-paper p-6 text-ink shadow-[0_36px_80px_-44px_rgba(24,7,2,0.55)] sm:p-8"
             >
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="text-[20px] font-semibold tracking-[-0.01em]">Send a message</h3>
@@ -301,7 +332,7 @@ export function Contact() {
               {status === "sent" && (
                 <p
                   role="status"
-                  className="mt-3 flex items-start gap-2 rounded-xl bg-emerald-600/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-emerald-900"
+                  className="form-note mt-3 flex items-start gap-2 rounded-xl bg-emerald-600/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-emerald-900"
                 >
                   <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   <span>
@@ -313,7 +344,7 @@ export function Contact() {
               {status === "error" && (
                 <p
                   role="alert"
-                  className="mt-3 rounded-xl bg-red-600/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-red-900"
+                  className="form-note mt-3 rounded-xl bg-red-600/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-red-900"
                 >
                   {errorMessage}{" "}
                   {fallbackHref && (

@@ -44,6 +44,22 @@ export function Toolbox() {
         scrollTrigger: { trigger: el, start: "top 82%", once: true },
       });
 
+      gsap.from(".skill-group", {
+        y: 32,
+        autoAlpha: 0,
+        duration: 0.85,
+        ease: "power3.out",
+        stagger: 0.12,
+        scrollTrigger: { trigger: ".toolbox-skills", start: "top 84%", once: true },
+      });
+      gsap.from(".skill-dot", {
+        scale: 0,
+        duration: 0.55,
+        ease: "back.out(2.2)",
+        stagger: 0.12,
+        scrollTrigger: { trigger: ".toolbox-skills", start: "top 84%", once: true },
+      });
+
       // Gentle layered drift as the section passes the viewport.
       const mm = gsap.matchMedia();
       const drift = {
@@ -111,11 +127,11 @@ export function Toolbox() {
           </Reveal>
 
           {/* Skill groups */}
-          <Reveal className="toolbox-skills grid content-between gap-x-12 gap-y-10 sm:grid-cols-2 lg:col-span-7" stagger={0.09}>
+          <div className="toolbox-skills grid content-between gap-x-12 gap-y-10 sm:grid-cols-2 lg:col-span-7">
             {skillGroups.map((group) => (
-              <div key={group.title}>
+              <div key={group.title} className="skill-group">
                 <h3 className="flex items-center gap-2.5 text-[18px] font-semibold tracking-[-0.01em]">
-                  <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
+                  <span className="skill-dot size-2 rounded-full bg-brand" aria-hidden="true" />
                   {group.title}
                 </h3>
                 <p className="mt-2 max-w-[42ch] text-[14.5px] leading-[1.6] text-muted-ink">
@@ -138,7 +154,7 @@ export function Toolbox() {
                 </p>
               </div>
             ))}
-          </Reveal>
+          </div>
         </div>
 
         {/* Open-source footprint: real numbers from GitHub */}

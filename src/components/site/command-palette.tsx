@@ -64,7 +64,7 @@ export function CommandPalette({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-[12%] translate-y-0 gap-0 overflow-hidden rounded-2xl bg-paper p-0 text-ink ring-0 shadow-[0_44px_100px_-36px_rgba(13,14,17,0.6)] sm:max-w-xl"
+        className="palette-panel top-[12%] translate-y-0 gap-0 overflow-hidden rounded-2xl bg-paper p-0 text-ink ring-0 shadow-[0_44px_100px_-36px_rgba(13,14,17,0.6)] duration-300 sm:max-w-xl"
       >
         <DialogTitle className="sr-only">Command palette</DialogTitle>
         <DialogDescription className="sr-only">

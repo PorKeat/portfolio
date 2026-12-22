@@ -30,6 +30,7 @@ const TIME_FMT = new Intl.DateTimeFormat("en-GB", {
 
 export function Footer() {
   const [time, setTime] = useState("--:--");
+  const footerRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const markWrapRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLParagraphElement>(null);
@@ -54,21 +55,50 @@ export function Footer() {
     [],
   );
 
-  // Wordmark rises out of its clipping mask on scroll.
+  // Wordmark rises out of its clipping mask, scrubbed to the footer's arrival.
   useGSAP(
     () => {
       const wrap = markWrapRef.current;
       const word = wordRef.current;
       if (!wrap || !word) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.from(word, {
-        yPercent: 106,
-        duration: 1.15,
-        ease: "power4.out",
-        scrollTrigger: { trigger: wrap, start: "top 96%", once: true },
-      });
+      gsap.fromTo(
+        word,
+        { yPercent: 106, scale: 0.985, transformOrigin: "0% 100%" },
+        {
+          yPercent: 0,
+          scale: 1,
+          ease: "none",
+          scrollTrigger: { trigger: wrap, start: "top 98%", end: "top 46%", scrub: 1 },
+        },
+      );
     },
     { scope: stageRef },
+  );
+
+  // Footer columns and meta line settle in behind the wordmark.
+  useGSAP(
+    () => {
+      const footer = footerRef.current;
+      if (!footer) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.from(".footer-col", {
+        y: 24,
+        autoAlpha: 0,
+        duration: 0.8,
+        ease: "power3.out",
+        stagger: 0.09,
+        scrollTrigger: { trigger: ".footer-grid", start: "top 92%", once: true },
+      });
+      gsap.from(".footer-meta", {
+        y: 14,
+        autoAlpha: 0,
+        duration: 0.6,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ".footer-meta", start: "top 98%", once: true },
+      });
+    },
+    { scope: footerRef },
   );
 
   // Hovering the wordmark pixel-shatters a few letters and throws embers.
@@ -138,7 +168,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="field-ink relative overflow-hidden pt-16 pb-8 md:pt-24 md:pb-10">
+    <footer ref={footerRef} className="field-ink relative overflow-hidden pt-16 pb-8 md:pt-24 md:pb-10">
       <div className="frame">
         <div ref={stageRef} className="relative" onPointerEnter={playWordmark}>
           <div ref={markWrapRef} className="overflow-hidden pb-[0.04em] -mb-[0.04em]">
@@ -162,8 +192,8 @@ export function Footer() {
           <div ref={burstRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" />
         </div>
 
-        <div className="mt-12 grid gap-10 border-t border-paper/12 pt-10 md:mt-16 md:grid-cols-12">
-          <div className="md:col-span-5">
+        <div className="footer-grid mt-12 grid gap-10 border-t border-paper/12 pt-10 md:mt-16 md:grid-cols-12">
+          <div className="footer-col md:col-span-5">
             <div className="flex items-center gap-2.5">
               <MaskMark className="size-9" />
               <span className="text-[15px] font-semibold text-paper">Seng Porkeat</span>
@@ -183,7 +213,7 @@ export function Footer() {
             </p>
           </div>
 
-          <nav className="md:col-span-3" aria-label="Footer">
+          <nav className="footer-col md:col-span-3" aria-label="Footer">
             <p className="text-[13px] font-medium text-dark-muted">Sections</p>
             <ul className="mt-4 space-y-2.5">
               {navLinks.map((link) => (
@@ -203,7 +233,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          <div className="md:col-span-4">
+          <div className="footer-col md:col-span-4">
             <p className="text-[13px] font-medium text-dark-muted">Elsewhere</p>
             <ul className="mt-4 space-y-2.5">
               {socialLinks.map(({ label, href, Icon }) => (
@@ -252,7 +282,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-paper/12 pt-6 text-[13px] text-paper/70 md:flex-row md:items-center md:justify-between">
+        <div className="footer-meta mt-12 flex flex-col gap-3 border-t border-paper/12 pt-6 text-[13px] text-paper/70 md:flex-row md:items-center md:justify-between">
           <p>© 2026 Seng Porkeat (Alex KGM) · {site.location}</p>
           <p className="text-paper/60">
             Next.js 16 · GSAP · React Bits · Three.js · shadcn/ui · {github.totals.repos} repos via gh

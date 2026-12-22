@@ -167,6 +167,24 @@ export function StatusBand() {
         scrollTrigger: { trigger: heat, start: "top 84%", once: true },
       });
 
+      gsap.from(".commit-row", {
+        x: 18,
+        autoAlpha: 0,
+        duration: 0.6,
+        ease: "power2.out",
+        stagger: 0.06,
+        scrollTrigger: { trigger: ".commit-list", start: "top 84%", once: true },
+      });
+      gsap.from(".focus-chip", {
+        y: 10,
+        scale: 0.88,
+        autoAlpha: 0,
+        duration: 0.5,
+        ease: "back.out(1.7)",
+        stagger: 0.055,
+        scrollTrigger: { trigger: ".focus-chips", start: "top 92%", once: true },
+      });
+
       const mm = gsap.matchMedia();
       mm.add("(min-width: 1024px)", () => {
         const pass = {
@@ -175,6 +193,18 @@ export function StatusBand() {
         };
         gsap.fromTo(".status-title", { y: 24 }, { y: -26, ...pass });
         gsap.fromTo(".status-lead", { y: 44 }, { y: -12, ...pass });
+        gsap.fromTo(
+          ".status-card",
+          { rotationX: 6, scale: 0.975, transformPerspective: 1000, transformOrigin: "50% 100%" },
+          {
+            rotationX: 0,
+            scale: 1,
+            duration: 1.05,
+            ease: "power3.out",
+            stagger: 0.12,
+            scrollTrigger: { trigger: ".status-grid", start: "top 76%", once: true },
+          },
+        );
       });
       return () => mm.revert();
     },
@@ -196,10 +226,10 @@ export function StatusBand() {
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-6 lg:mt-14 lg:grid-cols-12">
+        <div className="status-grid mt-12 grid gap-6 lg:mt-14 lg:grid-cols-12">
           {/* Status console */}
           <Reveal className="lg:col-span-5" y={34}>
-            <div className="flex h-full flex-col rounded-3xl bg-ink p-6 text-paper sm:p-8">
+            <div className="status-card status-console flex h-full flex-col rounded-3xl bg-ink p-6 text-paper sm:p-8">
               <div className="flex items-center justify-between gap-4">
                 <span className="font-mono text-[12px] text-dark-muted">status.sengporkeat.com</span>
                 <span className="inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1 text-[12.5px] font-medium text-emerald-300">
@@ -260,11 +290,11 @@ export function StatusBand() {
 
               <div className="mt-8 border-t border-paper/12 pt-6">
                 <p className="text-[12.5px] text-dark-muted">Currently building</p>
-                <ul className="mt-3 flex flex-wrap gap-2">
+                <ul className="focus-chips mt-3 flex flex-wrap gap-2">
                   {focusProjects.map((project) => (
                     <li
                       key={project.slug}
-                      className="inline-flex items-center gap-2 rounded-full border border-paper/15 px-3 py-1.5 text-[13px] font-medium text-paper/85"
+                      className="focus-chip inline-flex items-center gap-2 rounded-full border border-paper/15 px-3 py-1.5 text-[13px] font-medium text-paper/85"
                     >
                       <span
                         className="size-1.5 rounded-full"
@@ -304,7 +334,7 @@ export function StatusBand() {
           {/* Activity + heatmap */}
           <div className="flex flex-col gap-6 lg:col-span-7">
             <Reveal y={34}>
-              <div className="rounded-3xl bg-paper p-6 sm:p-8">
+              <div className="status-card status-panel rounded-3xl bg-paper p-6 sm:p-8">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <h3 className="text-[19px] font-semibold tracking-[-0.01em]">Latest commits</h3>
                   <a
@@ -317,9 +347,9 @@ export function StatusBand() {
                     <ArrowUpRight className="size-3.5" />
                   </a>
                 </div>
-                <ul className="mt-4">
+                <ul className="commit-list mt-4">
                   {activity.map((item) => (
-                    <li key={`${item.repo}-${item.sha}`} className="border-t hairline first:border-t-0">
+                    <li key={`${item.repo}-${item.sha}`} className="commit-row border-t hairline first:border-t-0">
                       <a
                         href={item.url}
                         target="_blank"
@@ -346,7 +376,7 @@ export function StatusBand() {
             </Reveal>
 
             <Reveal y={34} delay={0.06}>
-              <div ref={heatRef} className="rounded-3xl bg-paper p-6 sm:p-8">
+              <div ref={heatRef} className="status-card status-panel rounded-3xl bg-paper p-6 sm:p-8">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div>
                     <h3 className="text-[19px] font-semibold tracking-[-0.01em]">This year in code</h3>

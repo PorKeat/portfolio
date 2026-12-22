@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
   Sheet,
@@ -31,7 +32,7 @@ export function NavSheet({
           Jump to a section of the portfolio or open a contact link.
         </SheetDescription>
 
-        <div className="flex items-center gap-2.5 pr-12 text-paper">
+        <div className="sheet-head flex items-center gap-2.5 pr-12 text-paper">
           <MaskMark className="size-8" />
           <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.01em]">Seng Porkeat</span>
           <span className="ml-auto rounded-full border border-paper/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-paper/50">
@@ -49,7 +50,8 @@ export function NavSheet({
                   onOpenChange(false);
                   window.setTimeout(() => scrollToHash(link.href), 260);
                 }}
-                className="group flex items-baseline gap-4 border-b border-paper/10 py-4"
+                className="sheet-link group flex items-baseline gap-4 border-b border-paper/10 py-4"
+                style={{ "--sheet-i": index } as CSSProperties}
               >
                 <span className="w-5 shrink-0 font-mono text-[11px] tabular-nums text-brand">
                   0{index + 1}
@@ -66,7 +68,7 @@ export function NavSheet({
           ))}
         </nav>
 
-        <div className="mt-auto space-y-3 pb-2 text-[15px]">
+        <div className="sheet-foot mt-auto space-y-3 pb-2 text-[15px]">
           <a
             href={`mailto:${site.email}`}
             className="block text-paper transition-colors hover:text-brand"

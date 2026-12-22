@@ -150,27 +150,38 @@ scripts/
   green dot). The hover instruction stays quietly under the CTA on desktop (and as a tap chip on the
   stage for touch); no floating tooltip pops over the portrait. Alongside the orange "Get in touch"
   button sits a quiet outlined **Download CV** button. The halo behind the figure is an ember-glow
-  orbit rather than a plain ring.
-- **Marquee:** vermilion strip with ink type/stars; slows almost to a stop on hover, accelerates
-  with scroll velocity and briefly reverses when scrolling back up.
-- **About:** words ignite `--brand-deep` as the scrub statement passes.
-- **Status band:** heatmap gains month ticks, a ring on today's cell and a cursor-following tooltip
-  ("5 contributions · Dec 19, 2026").
+  orbit rather than a plain ring. On desktop the copy column leans a few pixels with the pointer
+  (GSAP quickTo), and the stage intro/scrub remain GSAP driven. On scroll-out the figure stays flush
+  with the section floor (scale only) and the pill scrolls away at full opacity, so no blank gap or
+  clipped torso opens above the marquee.
+- **Marquee:** **dual-row ticker** — vermilion forward row + ink outline row running in reverse;
+  both accelerate with scroll velocity, shear with GSAP quickTo, slow almost to a stop on hover and
+  the band opens from a clipped seam as it enters. Reduced motion shows a static band.
+- **About:** words ignite `--brand-deep` as the scrub statement passes; fact rows slide in; the
+  terminal card tilts up on desktop and types its lines; education rows enter with a stagger.
+- **Status band:** heatmap gains month ticks, a diagonal wave reveal, a ring on today's cell and a
+  cursor-following tooltip; cards tilt up on desktop, commit rows slide in and focus chips pop.
 - **Process scene:** an oversized step numeral sits fully inside each copy column above its label
-  (never cropped or overlapping the artefact card), the pinned stage starts below the floating nav
-  so the "How I ship" heading is never covered, artefact pieces cascade in when a step becomes
-  active, incoming panels settle with a slight scale/opacity and the rail steps are buttons that
-  scroll straight to that step.
-- **Work:** filter buttons use a sliding pill with per-category counts; project browser frames tilt
-  (~4°) with a cursor glare; the case-study dialog is an editorial split (media column / scrollable
-  content) with previous/next buttons, `←`/`→` keys and a counter.
+  and slides in when its step activates; the pinned stage starts below the floating nav so the
+  heading is never covered, artefact pieces cascade, incoming panels wipe in with clip-path + a
+  slight rotationY/scale, and the rail steps jump straight to any step.
+- **Work:** filter buttons use a sliding pill with per-category counts; project cards enter as a
+  staggered wave (replayed on every filter change), browser frames tilt (~4°) with cursor glare and
+  their screenshots get scrubbed depth parallax; the case-study dialog crossfades in with a clipped
+  media reveal and cascading body lines, keeping previous/next buttons, `←`/`→` keys and a counter.
+- **Toolbox:** language bars grow from zero, skill groups rise in a wave and their brand dots pop;
+  the section keeps its opposing scrub drift.
+- **Contact:** ember glow blobs drift behind the orange field, social chips stagger in, the form
+  card tilts up on desktop, and success/error notes animate in beside the working delivery API.
 - **Headings:** every section h2 rises out of a clip (`rise-heading.tsx`), matching the hero name.
 - **Contact:** form posts to `/api/contact` with Sending… / Message sent (live region) / error +
   prefilled mailto fallback states; hidden honeypot field and a 700ms submit-timing trap; submit
   button uses dark ink on brand for AA contrast on the orange field (focus rings there switch to ink).
-- **Footer:** wordmark rises from a clip on scroll and **pixel-shatters into embers** on hover; the
-  sign-off line shows the live Phnom Penh time + availability, and the Elsewhere list includes
-  Download CV (PDF).
+- **Footer:** wordmark is **scrubbed out of its clip** as the footer arrives and
+  **pixel-shatters into embers** on hover; columns and the meta line settle in behind it; the
+  sign-off line shows the live Phnom Penh time + availability, and Elsewhere includes Download CV.
+- **Drawer + palette:** mobile drawer links cascade in, and the lazy command palette rows cascade in
+  when it mounts; both honour reduced motion.
 
 ### Command palette (`⌘K` / `Ctrl+K`)
 
@@ -188,7 +199,9 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
   poster/face images crossfade in CSS from the same hover/tap state. On desktop the 3D chunk
   (`three`, R3F, drei) is dynamically imported only after load + browser idle. Lenis is desktop-only
   and lazy; the command palette, sonner toasts and Lenis are split out; `motion/react` was replaced
-  by a small GSAP CountUp. Mobile Lighthouse Performance measured 92 / TBT 340ms (was 75 / 1.22s).
+  by a small GSAP CountUp. Mobile Lighthouse Performance measured 92 / 340ms TBT before the motion
+  layer and 88 / 450ms TBT after it (from 75 / 1.22s). Every scroll effect is skipped under
+  `prefers-reduced-motion`.
 - `prefers-reduced-motion`: Lenis, GSAP intros, ScrollTrigger reveals/parallax, React Bits
   animations, the WebGL stage and the pinned Process scene are skipped; the static poster, all
   content, the status band and the Process panels (stacked, no pin) remain visible, and the hero
