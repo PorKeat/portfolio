@@ -189,6 +189,8 @@ deploy automatically; manual deploy with `vercel --prod --scope porkeats-project
 ## Credits
 
 - Portrait & character concept: provided by Seng Porkeat; mask vector and composite by this project.
+- Brand mark (`mask-mark.tsx`, reused as the favicon in `src/app/icon.svg`): obsidian squircle with a
+  warm ember underglow, ivory folded faceplate and a continuous vermilion visor with a diamond nose.
 - Project visuals: real screenshots of KubeView, Nexora, Shachi, Orbitask (the light "Demo" board,
   padded to 16:10 with its own top-bar and gradient colours), the Inko app (captured from `/app`
   with the Properties sidebar and sample board open) and **LynxCI** (captured from a local LynxCI
