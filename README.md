@@ -57,8 +57,8 @@ public/
 design/                source assets & reproducible tools (not shipped)
   refs/                original portrait
   mask/mask.svg        vector half-face mask (obsidian shell, vermilion emissives)
-  covers/              LynxCI cover (SVG → webp)
-  raw-projects/        source screenshots (KubeView, Nexora, Shachi, Orbitask app, Inko live /app)
+  raw-projects/        source screenshots (KubeView, Nexora, Shachi, Orbitask app, Inko live /app,
+                       LynxCI local workspace)
   tools/               prepare-character.mjs (rebuilds every hero asset), cutout.swift (Vision
                        subject lift), compose.mjs, clean-cutout2.mjs, og.mjs
 scripts/
@@ -123,9 +123,12 @@ scripts/
 
 ### UI polish layer
 
-- **Sticky contextual nav** (`sticky-nav.tsx`): slides in after the hero, hides on scroll-down,
-  returns on scroll-up, highlights the current section (`aria-current="location"`) and carries a
-  2px vermilion scroll-progress hairline.
+- **Navigation** (`nav.tsx`, `sticky-nav.tsx`, `nav-sheet.tsx`): the hero uses a compact glass link
+  pill; after the hero a **floating adaptive glass pill** glides in, hides on scroll-down and returns
+  on scroll-up. It switches light/dark glass to stay legible over paper, ink and brand fields, slides
+  a tint under the active section (`aria-current="location"`), carries a vermilion scroll-progress
+  hairline along its base, and collapses to an animated two-line hamburger that opens a dark editorial
+  drawer (`NavSheet`) below `lg`.
 - **First-load pixel wipe** (`page-wipe.tsx`): 10×6 ink tiles peel away diagonally in pure CSS
   (~0.6s, hidden under reduced motion). A static paper **grain** (`body::after`) sits over the page
   and the orange contact field carries a faint dot grid.
@@ -137,9 +140,11 @@ scripts/
 - **About:** words ignite `--brand-deep` as the scrub statement passes.
 - **Status band:** heatmap gains month ticks, a ring on today's cell and a cursor-following tooltip
   ("5 contributions · Dec 19, 2026").
-- **Process scene:** giant ghost numerals behind each panel, artefact pieces cascade in when a step
-  becomes active, incoming panels settle with a slight scale/opacity and the rail steps are
-  buttons that scroll straight to that step.
+- **Process scene:** an oversized step numeral sits fully inside each copy column above its label
+  (never cropped or overlapping the artefact card), the pinned stage starts below the floating nav
+  so the "How I ship" heading is never covered, artefact pieces cascade in when a step becomes
+  active, incoming panels settle with a slight scale/opacity and the rail steps are buttons that
+  scroll straight to that step.
 - **Work:** filter tabs use a sliding pill with per-category counts; project browser frames tilt
   (~4°) with a cursor glare; the case-study dialog is an editorial split (media column / scrollable
   content) with previous/next buttons, `←`/`→` keys and a counter.
@@ -169,7 +174,7 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
   button (Enter/Space toggles the mask, `aria-pressed` reflects state) and tapping toggles it on
   touch devices.
 - Keyboard: skip link, visible focus rings, Radix dialogs/sheets/tabs with titles and labels.
-- Hero image is ~112 KB WebP with alpha; project media are 32–41 KB WebP at 1440×900.
+- Hero image is ~112 KB WebP with alpha; project media are 24–58 KB WebP at 1440×900.
 - No contact backend: the form composes a `mailto:` draft; the email can be copied with one click.
 
 ## Deploy
@@ -185,8 +190,10 @@ deploy automatically; manual deploy with `vercel --prod --scope porkeats-project
 
 - Portrait & character concept: provided by Seng Porkeat; mask vector and composite by this project.
 - Project visuals: real screenshots of KubeView, Nexora, Shachi, Orbitask (the light "Demo" board,
-  padded to 16:10 with its own top-bar and gradient colours) and the Inko app (captured from `/app`
-  with the Properties sidebar and sample board open). The LynxCI cover is a UI mock drawn for this
-  site (`design/covers/lynxci.svg`). Card and dialog media display every screenshot in full 16:10
-  (object-fit, no crop or zoom).
+  padded to 16:10 with its own top-bar and gradient colours), the Inko app (captured from `/app`
+  with the Properties sidebar and sample board open) and **LynxCI** (captured from a local LynxCI
+  run — Vue workspace served by the Go server with a local agent and a Gitea forge — showing the
+  KubeView repository cockpit after real pushes, including one failed lint run; source capture at
+  `design/raw-projects/lynxci-workspace.png`). Card and dialog media display every screenshot in
+  full 16:10 (object-fit, no crop or zoom).
 - React Bits components © their authors (reactbits.dev), vendored under `src/components/reactbits`.

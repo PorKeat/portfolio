@@ -345,7 +345,7 @@ export function Process() {
         ref={stageRef}
         className="process-stage flex min-h-[100svh] flex-col justify-between bg-ink py-20 lg:h-[100svh] lg:py-0"
       >
-        <div className="frame flex w-full flex-1 flex-col pt-2 lg:min-h-0 lg:pt-14">
+        <div className="frame flex w-full flex-1 flex-col pt-2 lg:min-h-0 lg:pt-[92px]">
           <div className="process-head flex shrink-0 flex-wrap items-end justify-between gap-4 lg:gap-8">
             <RiseHeading
               as="h2"
@@ -372,17 +372,15 @@ export function Process() {
                   className="process-panel relative isolate flex w-full shrink-0 flex-col justify-center gap-8 pb-2 lg:h-full lg:flex-row lg:items-center lg:gap-14 lg:pb-0 lg:pr-3"
                   aria-labelledby={`process-${step.id}`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="display-face pointer-events-none absolute right-[0.5%] top-1/2 -z-10 hidden -translate-y-1/2 select-none leading-none tracking-[-0.03em] text-paper/[0.045] lg:block"
-                    style={{ fontSize: "clamp(260px, 29vw, 440px)" }}
-                  >
-                    {step.id}
-                  </span>
                   <div className="relative lg:w-[44%]">
-                    <p className="flex items-center gap-3 text-[13.5px] font-medium text-paper/55">
-                      <span className="text-brand">{step.id}</span>
-                      <span className="h-px w-8 bg-paper/25" aria-hidden="true" />
+                    <span
+                      aria-hidden="true"
+                      className="display-face pointer-events-none block select-none text-[clamp(92px,11.5vw,180px)] leading-[0.74] tracking-[-0.02em] text-paper/[0.1]"
+                    >
+                      {step.id}
+                    </span>
+                    <p className="mt-5 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-paper/55 lg:mt-7">
+                      <span className="h-px w-7 bg-brand" aria-hidden="true" />
                       {step.label}
                     </p>
                     <h3

@@ -332,30 +332,64 @@ body::after {
   }
 }
 
-/* Nav link underline */
-.nav-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -5px;
-  height: 1.5px;
-  width: 100%;
-  background: var(--brand);
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+/* Floating glass navigation pill: adapts to paper, ink and brand fields */
+.nav-pill {
+  --nav-bg: rgba(248, 246, 241, 0.8);
+  --nav-border: rgba(13, 14, 17, 0.09);
+  --nav-fg: var(--ink);
+  --nav-fg-muted: rgba(13, 14, 17, 0.6);
+  --nav-hover: rgba(13, 14, 17, 0.055);
+  --nav-active: rgba(13, 14, 17, 0.065);
+  --nav-shadow:
+    0 22px 48px -24px rgba(13, 14, 17, 0.42),
+    0 3px 10px -4px rgba(13, 14, 17, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background-color: var(--nav-bg);
+  border-color: var(--nav-border);
+  color: var(--nav-fg);
+  box-shadow: var(--nav-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  transition:
+    background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.4s ease,
+    box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.nav-link:hover::after,
-.nav-link:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left center;
+.nav-pill[data-theme="dark"] {
+  --nav-bg: rgba(16, 17, 21, 0.74);
+  --nav-border: rgba(242, 240, 235, 0.13);
+  --nav-fg: var(--paper);
+  --nav-fg-muted: rgba(242, 240, 235, 0.62);
+  --nav-hover: rgba(242, 240, 235, 0.08);
+  --nav-active: rgba(242, 240, 235, 0.1);
+  --nav-shadow:
+    0 26px 54px -26px rgba(0, 0, 0, 0.8),
+    0 3px 12px -4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-pill {
+    --nav-bg: rgba(248, 246, 241, 0.97);
+  }
+  .nav-pill[data-theme="dark"] {
+    --nav-bg: rgba(16, 17, 21, 0.97);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nav-pill {
+    --nav-bg: rgba(248, 246, 241, 0.98);
+  }
+  .nav-pill[data-theme="dark"] {
+    --nav-bg: rgba(16, 17, 21, 0.98);
+  }
 }
 
 /* "How I ship" falls back to a plain stacked list when motion is reduced */
 @media (prefers-reduced-motion: reduce) {
   .process-stage {
     height: auto !important;
-    padding-top: 5rem;
+    padding-top: 6rem;
     padding-bottom: 5rem;
   }
   .process-viewport {
@@ -376,9 +410,4 @@ body::after {
   .process-rail {
     display: none !important;
   }
-}
-
-.nav-link[data-active="true"]::after {
-  transform: scaleX(1);
-  transform-origin: left center;
 }
