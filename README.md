@@ -53,20 +53,21 @@ src/
 public/
   character/           hero-character-masked.webp (poster/fallback), hero-character-face.webp
                        (unmasked face), hero-mask.webp (mask-only RGBA layer),
-                       oni-avatar.webp (404 full crimson/obsidian demon-mask glitch avatar, 880×1100)
+                       avatar-oni.webp (404 full crimson/obsidian oni-mask glitch avatar, 880×1100)
   projects/            project media (webp, 1440×900)
   seng-porkeat-cv.pdf  downloadable CV (linked from hero, contact, footer, palette)
   og.jpg               social preview (1200×630, new brand mark + live repo count)
   icon-192.png, icon-512.png  PWA manifest icons
   icon.svg, apple-icon.png    favicon + iOS home-screen icon
 design/                source assets & reproducible tools (not shipped)
-  refs/                original portrait
+  refs/                original portrait, avatar-oni-mask.png (user-provided avatar in a full
+                       crimson/obsidian oni mask — source for the 404 figure)
   mask/mask.svg        vector half-face mask (obsidian shell, vermilion emissives)
   raw-projects/        source screenshots (KubeView, Nexora, Shachi, Orbitask app, Inko live /app,
                        LynxCI local workspace)
   tools/               prepare-character.mjs (rebuilds every hero asset), cutout.swift (Vision
                        subject lift), compose.mjs, clean-cutout2.mjs, og.mjs,
-                       monster-avatar.mjs (portrait + full crimson oni SVG mask → 404 avatar)
+                       prepare-oni-avatar.mjs (4:5 crop + WebP for the 404 oni avatar)
 scripts/
   fetch-github.mjs     gh → src/data/github.generated.json
   shots.mjs, qa.mjs    Playwright visual / interaction QA helpers (dev only)
@@ -203,8 +204,8 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
   left and a right-hand **glitch avatar** (portrait under a full crimson-and-obsidian oni mask with
   huge curved horns, burning eyes, carved cheek ridges and a fanged maw). CSS paints two RGB-split channel layers over the image with
   slice bursts, a scanline sweep, HUD chips (`SIGNAL LOST`, `IDENTITY // CORRUPTED`) and a hover
-  glitch surge; reduced motion keeps a static split. Rebuild the portrait with
-  `node design/tools/monster-avatar.mjs`.
+  glitch surge; reduced motion keeps a static split. Rebuild the optimized portrait with
+  `node design/tools/prepare-oni-avatar.mjs`.
 - **Icons:** `icon.svg` favicon, 180px `apple-icon.png`, 192/512 manifest icons generated from the
   same vector mark.
 - **Social preview:** `node design/tools/og.mjs` rebuilds `public/og.jpg` using `src/app/icon.svg`
@@ -234,7 +235,7 @@ deploy automatically; manual deploy with `vercel --prod --scope porkeats-project
   `design/raw-projects/lynxci-workspace.png`). Card and dialog media display every screenshot in
   full 16:10 (object-fit, no crop or zoom).
 - CV: Seng Porkeat's supplied PDF (`seng-porkeat-cv.pdf`), served as-is.
-- 404 oni avatar: composed from the project's masked portrait and a hand-drawn SVG overlay (full
-  crimson faceplate, huge black horns, glowing eyes, fanged maw, third-eye gem); reproducible with
-  `design/tools/monster-avatar.mjs`.
+- 404 oni avatar: user-provided avatar artwork in a full crimson-and-obsidian demon mask
+  (`design/refs/avatar-oni-mask.png`), centre-cropped to 4:5 and optimized to WebP by
+  `design/tools/prepare-oni-avatar.mjs`.
 - React Bits components © their authors (reactbits.dev), vendored under `src/components/reactbits`.

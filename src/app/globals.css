@@ -438,7 +438,7 @@ body::after {
   overflow: hidden;
   border-radius: 26px;
   border: 1px solid rgba(242, 240, 235, 0.13);
-  background: #08090c;
+  background: #000;
   box-shadow:
     0 42px 110px -54px rgba(0, 0, 0, 0.95),
     0 0 0 1px rgba(255, 74, 28, 0.08) inset;
