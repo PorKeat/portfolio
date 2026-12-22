@@ -9,6 +9,7 @@ import CountUp from "@/components/reactbits/CountUp";
 import { github } from "@/data/github";
 import { site, skillGroups } from "@/data/site";
 import { Reveal } from "./reveal";
+import { RiseHeading } from "./rise-heading";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -68,7 +69,12 @@ export function Toolbox() {
     <section id="toolbox" ref={sectionRef} className="section-pad relative bg-paper">
       <div className="frame">
         <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 className="toolbox-title display-face text-[clamp(46px,6.4vw,96px)] lg:col-span-6">Toolbox</h2>
+          <RiseHeading
+            as="h2"
+            className="toolbox-title display-face text-[clamp(46px,6.4vw,96px)] lg:col-span-6"
+          >
+            Toolbox
+          </RiseHeading>
           <p className="toolbox-lead max-w-[48ch] text-[16px] leading-[1.65] text-ink/75 lg:col-span-6 lg:justify-self-end lg:pb-2">
             The tools I reach for to design, ship and keep software running — from the first
             commit to the 3 a.m. page.

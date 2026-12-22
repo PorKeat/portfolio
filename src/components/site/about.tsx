@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
 import { aboutFacts, aboutStatement, education, terminalLines } from "@/data/site";
 import { Reveal } from "./reveal";
+import { RiseHeading } from "./rise-heading";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -75,7 +76,9 @@ export function About() {
     <section id="about" className="section-pad relative scroll-mt-4 bg-paper">
       <div className="frame">
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="display-face text-[clamp(46px,6vw,84px)]">About</h2>
+          <RiseHeading as="h2" className="display-face text-[clamp(46px,6vw,84px)]">
+            About
+          </RiseHeading>
           <p className="max-w-[38ch] text-[15px] leading-relaxed text-muted-ink">
             Engineer, student and maker in Phnom Penh — most at home where infrastructure meets
             product.
@@ -93,6 +96,7 @@ export function About() {
               mode="scrub"
               effect="rise"
               duration={0.9}
+              highlightColor="#c9320b"
               containerClassName="!my-0 !font-sans"
               textClassName="!text-[clamp(22px,2.7vw,38px)] !leading-[1.3] !font-medium !tracking-[-0.02em] text-ink"
             >

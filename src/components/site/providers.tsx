@@ -4,6 +4,7 @@ import ClickSpark from "@/components/reactbits/ClickSpark";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CommandPalette } from "@/components/site/command-palette";
+import { StickyNav } from "@/components/site/sticky-nav";
 
 export function SiteProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -21,6 +22,7 @@ export function SiteProviders({ children }: { children: React.ReactNode }) {
       >
         {children}
       </ClickSpark>
+      <StickyNav />
       <CommandPalette />
       <Toaster position="bottom-right" />
     </TooltipProvider>

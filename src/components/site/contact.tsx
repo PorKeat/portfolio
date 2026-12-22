@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, Mail, MapPin, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Check, Copy, Loader2, Mail, MapPin, Send } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { site } from "@/data/site";
 import { GitHubIcon, LinkedInIcon, TelegramIcon } from "./icons";
 import { Reveal } from "./reveal";
+import { RiseHeading } from "./rise-heading";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -24,7 +25,15 @@ const socials = [
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const openTimer = useRef<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (openTimer.current) window.clearTimeout(openTimer.current);
+    };
+  }, []);
 
   // Soft opposing drift: the copy rides slower than the form card.
   useGSAP(
@@ -74,6 +83,9 @@ export function Contact() {
       description: `If nothing happens, write to ${site.email}.`,
     });
     form.reset();
+    setOpening(true);
+    if (openTimer.current) window.clearTimeout(openTimer.current);
+    openTimer.current = window.setTimeout(() => setOpening(false), 2800);
   };
 
   return (
@@ -83,9 +95,13 @@ export function Contact() {
           {/* Left: statement + channels */}
           <div className="contact-copy lg:col-span-7">
             <Reveal>
-              <h2 className="contact-title display-face text-[clamp(48px,6.6vw,104px)] leading-[0.87]">
+              <RiseHeading
+                as="h2"
+                className="contact-title display-face block text-[clamp(48px,6.6vw,104px)] leading-[0.87]"
+                innerClassName="leading-[0.87]"
+              >
                 Let&apos;s build something reliable.
-              </h2>
+              </RiseHeading>
             </Reveal>
             <Reveal className="mt-7 max-w-[46ch] space-y-4 text-[17px] leading-[1.6]" delay={0.08}>
               <p>
@@ -108,7 +124,7 @@ export function Contact() {
                 <button
                   type="button"
                   onClick={copyEmail}
-                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-3.5 text-[13px] font-medium text-paper transition-colors hover:bg-paper hover:text-ink"
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-medium text-paper transition-colors hover:bg-paper hover:text-ink"
                   aria-label="Copy email address"
                 >
                   {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
@@ -123,7 +139,7 @@ export function Contact() {
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    className="group inline-flex items-center gap-2.5 rounded-full bg-ink py-2.5 pl-4 pr-5 text-[14px] font-medium text-paper transition-colors hover:bg-paper hover:text-ink"
+                    className="group inline-flex items-center gap-2.5 rounded-full bg-ink py-3 pl-4 pr-5 text-[14px] font-medium text-paper transition-colors hover:bg-paper hover:text-ink"
                   >
                     <Icon className="size-4" />
                     <span>{label}</span>
@@ -162,7 +178,7 @@ export function Contact() {
                     required
                     autoComplete="name"
                     placeholder="Your name"
-                    className="h-12 rounded-xl border-ink/15 bg-paper px-3.5 text-[15px] placeholder:text-ink/35 focus-visible:border-ink focus-visible:ring-ink/10"
+                    className="h-12 rounded-xl border-ink/15 bg-paper px-3.5 text-[15px] placeholder:text-ink/40 focus-visible:border-ink focus-visible:ring-ink/10"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -176,7 +192,7 @@ export function Contact() {
                     required
                     autoComplete="email"
                     placeholder="you@company.com"
-                    className="h-12 rounded-xl border-ink/15 bg-paper px-3.5 text-[15px] placeholder:text-ink/35 focus-visible:border-ink focus-visible:ring-ink/10"
+                    className="h-12 rounded-xl border-ink/15 bg-paper px-3.5 text-[15px] placeholder:text-ink/40 focus-visible:border-ink focus-visible:ring-ink/10"
                   />
                 </div>
               </div>
@@ -191,16 +207,26 @@ export function Contact() {
                   required
                   rows={5}
                   placeholder="What are you building? Timeline, stack, the part that keeps you up at night…"
-                  className="min-h-[136px] rounded-xl border-ink/15 bg-paper px-3.5 py-3 text-[15px] leading-relaxed placeholder:text-ink/35 focus-visible:border-ink focus-visible:ring-ink/10"
+                  className="min-h-[136px] rounded-xl border-ink/15 bg-paper px-3.5 py-3 text-[15px] leading-relaxed placeholder:text-ink/40 focus-visible:border-ink focus-visible:ring-ink/10"
                 />
               </div>
 
               <Button
                 type="submit"
-                className="mt-5 h-12 w-full cursor-pointer rounded-full bg-ink px-6 text-[15px] font-semibold text-paper hover:bg-brand hover:text-brand-ink"
+                disabled={opening}
+                className="mt-5 h-12 w-full cursor-pointer rounded-full bg-ink px-6 text-[15px] font-semibold text-paper hover:bg-brand hover:text-brand-ink disabled:opacity-80"
               >
-                Send message
-                <Send className="size-4" />
+                {opening ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+                    Opening your mail app…
+                  </>
+                ) : (
+                  <>
+                    Send message
+                    <Send className="size-4" />
+                  </>
+                )}
               </Button>
               <p className="mt-3 text-center text-[12.5px] leading-relaxed text-muted-ink">
                 Prefer email? Write to{" "}

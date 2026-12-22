@@ -173,6 +173,58 @@ html.lenis body {
   pointer-events: none;
 }
 
+/* First-load pixel wipe (pure CSS, removed visually after ~0.6s) */
+.page-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  pointer-events: none;
+}
+.page-wipe span {
+  background: var(--ink);
+  animation: wipe-cell 460ms cubic-bezier(0.7, 0, 0.2, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes wipe-cell {
+  0% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  70% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.02);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-wipe {
+    display: none;
+  }
+}
+
+/* Static paper grain over everything (subtle; pointer-events none) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+@media print {
+  body::after {
+    display: none;
+  }
+}
+
 /* Dark editorial field */
 .field-ink {
   background: var(--ink);
@@ -183,8 +235,13 @@ html.lenis body {
   color: #fff;
 }
 .field-brand {
-  background: var(--brand);
+  background-color: var(--brand);
+  background-image: radial-gradient(rgba(24, 7, 2, 0.16) 1px, transparent 1.3px);
+  background-size: 22px 22px;
   color: #180702;
+}
+.field-brand :focus-visible {
+  outline-color: var(--ink);
 }
 .field-brand ::selection {
   background: var(--ink);
@@ -319,4 +376,9 @@ html.lenis body {
   .process-rail {
     display: none !important;
   }
+}
+
+.nav-link[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
 }

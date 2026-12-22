@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowDown, ArrowRight, Check } from "lucide-react";
+import { RiseHeading } from "./rise-heading";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -33,7 +34,7 @@ function BriefArt() {
       <p className="font-mono text-[12px] text-paper/45">the one-line brief</p>
       <ul className="mt-5 space-y-4">
         {BRIEFS.map((item) => (
-          <li key={item.project} className="flex gap-3.5 border-t border-paper/10 pt-4 first:border-t-0 first:pt-0">
+          <li key={item.project} className="art-item flex gap-3.5 border-t border-paper/10 pt-4 first:border-t-0 first:pt-0">
             <span
               className="mt-[7px] size-1.5 shrink-0 rounded-full"
               style={{ background: item.accent }}
@@ -63,7 +64,7 @@ function ArchitectureArt() {
       <ol className="mt-5">
         {LAYERS.map((layer, index) => (
           <li key={layer.name}>
-            <div className="flex items-baseline gap-3 rounded-2xl border border-paper/12 bg-ink/60 px-4 py-3 sm:gap-4">
+            <div className="art-item flex items-baseline gap-3 rounded-2xl border border-paper/12 bg-ink/60 px-4 py-3 sm:gap-4">
               <span className="w-[62px] shrink-0 font-mono text-[11.5px] text-paper/45 sm:w-[70px]">
                 {layer.name}
               </span>
@@ -94,7 +95,7 @@ function BuildArt() {
           {BUILD_UI.map((tool) => (
             <li
               key={tool}
-              className="rounded-full border border-paper/15 px-3 py-1.5 text-[13px] font-medium text-paper/80"
+              className="art-item rounded-full border border-paper/15 px-3 py-1.5 text-[13px] font-medium text-paper/80"
             >
               {tool}
             </li>
@@ -107,7 +108,7 @@ function BuildArt() {
           {BUILD_ENGINE.map((tool) => (
             <li
               key={tool}
-              className="rounded-full border border-paper/15 px-3 py-1.5 text-[13px] font-medium text-paper/80"
+              className="art-item rounded-full border border-paper/15 px-3 py-1.5 text-[13px] font-medium text-paper/80"
             >
               {tool}
             </li>
@@ -129,7 +130,7 @@ function PipelineArt() {
       <ol className="mt-5 flex items-center gap-1.5">
         {PIPELINE.map((stage, index) => (
           <Fragment key={stage}>
-            <li className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl border border-paper/12 bg-ink/60 px-2 py-3">
+            <li className="art-item flex flex-1 flex-col items-center gap-1.5 rounded-2xl border border-paper/12 bg-ink/60 px-2 py-3">
               <span className="flex size-5 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
                 <Check className="size-3" strokeWidth={3} aria-hidden="true" />
               </span>
@@ -144,15 +145,15 @@ function PipelineArt() {
         ))}
       </ol>
       <ul className="mt-5 space-y-2.5 border-t border-paper/10 pt-4 text-[13.5px] leading-relaxed text-paper/65">
-        <li>
+        <li className="art-item">
           <span className="font-medium text-paper/90">CI/CD:</span> GitHub Actions · Argo CD ·
           Woodpecker / LynxCI
         </li>
-        <li>
+        <li className="art-item">
           <span className="font-medium text-paper/90">Secrets:</span> AES-256-GCM envelopes,
           rollbacks, audit logs
         </li>
-        <li>
+        <li className="art-item">
           <span className="font-medium text-paper/90">Observability:</span> Prometheus · Grafana ·
           live health checks
         </li>
@@ -209,7 +210,10 @@ export function Process() {
   const trackRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
-  const labelsRef = useRef<(HTMLSpanElement | null)[]>([]);
+  const labelsRef = useRef<(HTMLButtonElement | null)[]>([]);
+  const stRef = useRef<ScrollTrigger | null>(null);
+  const lastActiveRef = useRef(-1);
+  const jumpRef = useRef<(index: number) => void>(() => {});
 
   useGSAP(
     () => {
@@ -223,6 +227,19 @@ export function Process() {
       const panels = Array.from(track.querySelectorAll<HTMLElement>(".process-panel"));
       if (!panels.length) return;
 
+      // Each panel's artefact pieces cascade in once (when that step becomes active).
+      const playStep = (index: number) => {
+        const panel = panels[index];
+        if (!panel) return;
+        const items = panel.querySelectorAll<HTMLElement>(".art-item");
+        if (!items.length) return;
+        gsap.fromTo(
+          items,
+          { y: 14, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.05, ease: "power2.out", overwrite: true },
+        );
+      };
+
       // The scrub timeline has one slot per panel: each slide takes the last 40%
       // of the previous slot and is followed by a hold, so every step rests fully
       // framed before the next one arrives.
@@ -231,8 +248,28 @@ export function Process() {
         const index = Math.min(panels.length - 1, Math.max(0, Math.floor(time + 0.0001)));
         if (fillRef.current) fillRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
         if (countRef.current) countRef.current.textContent = `0${index + 1} / 0${panels.length}`;
-        labelsRef.current.forEach((label, i) => label?.setAttribute("data-active", String(i === index)));
+        labelsRef.current.forEach((label, i) => {
+          const on = i === index;
+          label?.setAttribute("data-active", String(on));
+          if (on) label?.setAttribute("aria-current", "step");
+          else label?.removeAttribute("aria-current");
+        });
+        if (index !== lastActiveRef.current) {
+          lastActiveRef.current = index;
+          playStep(index);
+        }
       };
+
+      // Clicking a rail step scrolls straight to that step's hold position.
+      const jumpToStep = (index: number) => {
+        const st = stRef.current;
+        if (!st) return;
+        const y = st.start + ((index + 0.12) / panels.length) * (st.end - st.start);
+        const lenis = window.__lenis;
+        if (lenis) lenis.scrollTo(y, { duration: 1.1 });
+        else window.scrollTo({ top: y, behavior: "auto" });
+      };
+      jumpRef.current = jumpToStep;
 
       const mm = gsap.matchMedia();
 
@@ -251,18 +288,35 @@ export function Process() {
             scrub: 1,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            onUpdate: (self) => setActive(self.progress),
+            onRefresh: (self) => {
+              stRef.current = self;
+            },
+            onUpdate: (self) => {
+              stRef.current = self;
+              setActive(self.progress);
+            },
           },
         });
 
         for (let i = 1; i < panels.length; i++) {
           tl.to(track, { x: () => -step() * i, duration: 0.4, ease: "power2.inOut" }, i - 0.4);
+          // The incoming panel settles in with a touch of depth.
+          tl.fromTo(
+            panels[i],
+            { scale: 0.965, autoAlpha: 0.55 },
+            { scale: 1, autoAlpha: 1, duration: 0.4, ease: "power2.out", immediateRender: false },
+            i - 0.4,
+          );
         }
         // zero-length set at the end pads the last hold to a full slot
         tl.set(track, { x: () => -distance() }, panels.length);
 
         return () => {
           gsap.set(track, { clearProps: "transform" });
+          gsap.set(panels, { clearProps: "transform,opacity,visibility" });
+          lastActiveRef.current = -1;
+          stRef.current = null;
+          jumpRef.current = () => {};
           setActive(0);
         };
       });
@@ -293,9 +347,12 @@ export function Process() {
       >
         <div className="frame flex w-full flex-1 flex-col pt-2 lg:min-h-0 lg:pt-14">
           <div className="process-head flex shrink-0 flex-wrap items-end justify-between gap-4 lg:gap-8">
-            <h2 className="display-face text-[clamp(42px,5.4vw,80px)] leading-[0.84] text-paper">
+            <RiseHeading
+              as="h2"
+              className="display-face text-[clamp(42px,5.4vw,80px)] leading-[0.84] text-paper"
+            >
               How I ship
-            </h2>
+            </RiseHeading>
             <p className="max-w-[44ch] text-[15.5px] leading-[1.6] text-paper/65">
               Four moves I repeat on every project — from the first messy brief to the 3 a.m.
               page that never happens.
@@ -313,10 +370,17 @@ export function Process() {
               {STEPS.map((step) => (
                 <article
                   key={step.id}
-                  className="process-panel flex w-full shrink-0 flex-col justify-center gap-8 pb-2 lg:h-full lg:flex-row lg:items-center lg:gap-14 lg:pb-0 lg:pr-3"
+                  className="process-panel relative isolate flex w-full shrink-0 flex-col justify-center gap-8 pb-2 lg:h-full lg:flex-row lg:items-center lg:gap-14 lg:pb-0 lg:pr-3"
                   aria-labelledby={`process-${step.id}`}
                 >
-                  <div className="lg:w-[44%]">
+                  <span
+                    aria-hidden="true"
+                    className="display-face pointer-events-none absolute right-[0.5%] top-1/2 -z-10 hidden -translate-y-1/2 select-none leading-none tracking-[-0.03em] text-paper/[0.045] lg:block"
+                    style={{ fontSize: "clamp(260px, 29vw, 440px)" }}
+                  >
+                    {step.id}
+                  </span>
+                  <div className="relative lg:w-[44%]">
                     <p className="flex items-center gap-3 text-[13.5px] font-medium text-paper/55">
                       <span className="text-brand">{step.id}</span>
                       <span className="h-px w-8 bg-paper/25" aria-hidden="true" />
@@ -332,7 +396,7 @@ export function Process() {
                       {step.body}
                     </p>
                   </div>
-                  <div className="lg:w-[56%]">{step.artefact}</div>
+                  <div className="process-artefact relative lg:w-[56%]">{step.artefact}</div>
                 </article>
               ))}
             </div>
@@ -353,17 +417,20 @@ export function Process() {
             </div>
             <div className="mt-3 flex items-center justify-between gap-4 text-[13px] font-medium">
               {STEPS.map((step, index) => (
-                <span
+                <button
                   key={step.id}
+                  type="button"
                   ref={(el) => {
                     labelsRef.current[index] = el;
                   }}
+                  onClick={() => jumpRef.current(index)}
                   data-active={index === 0 ? "true" : "false"}
-                  className="process-rail-label text-paper/45 transition-colors duration-300 data-[active=true]:text-paper"
+                  aria-label={`Jump to step ${step.id}: ${step.label}`}
+                  className="process-rail-label cursor-pointer rounded-sm text-paper/55 transition-colors duration-300 hover:text-paper/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand data-[active=true]:text-paper"
                 >
                   <span className="mr-2 text-brand">{step.id}</span>
                   {step.label}
-                </span>
+                </button>
               ))}
             </div>
           </div>

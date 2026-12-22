@@ -22,6 +22,7 @@ import { github } from "@/data/github";
 import { heroIntro, site } from "@/data/site";
 import { scrollToHash } from "@/lib/scroll";
 import { Nav } from "./nav";
+import { PixelMark } from "./pixel-mark";
 
 const HeroStage = dynamic(() => import("./hero-stage"), { ssr: false });
 
@@ -51,7 +52,21 @@ export function Hero() {
   const [posterVisible, setPosterVisible] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [idleHint, setIdleHint] = useState(false);
+  const [everRevealed, setEverRevealed] = useState(false);
   const revealed = hovered || locked;
+  const markRevealed = () => {
+    setEverRevealed(true);
+    setIdleHint(false);
+  };
+
+  // After a few quiet seconds the figure nudges first-time visitors to hover.
+  useEffect(() => {
+    if (everRevealed) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = window.setTimeout(() => setIdleHint(true), reduce ? 0 : 5200);
+    return () => window.clearTimeout(id);
+  }, [everRevealed]);
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -257,11 +272,8 @@ export function Hero() {
             <span className="text-ink">DevOps &amp; Cloud Engineer</span>
             <span className="hidden h-4 w-px bg-ink/20 sm:inline-block" />
             <span className="hidden sm:inline">Phnom Penh, Cambodia</span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-ink/[0.06] px-3 py-1 text-[13px] text-ink sm:hidden">
-              <span className="relative flex size-2">
-                <span className="brand-ring absolute inline-flex size-full rounded-full bg-emerald-500" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-600" />
-              </span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-ink/[0.06] px-3 py-1.5 text-[13px] text-ink sm:hidden">
+              <PixelMark />
               Open to opportunities
             </span>
           </div>
@@ -318,7 +330,7 @@ export function Hero() {
             </a>
           </div>
 
-          <p className="hero-fade mt-5 flex items-start gap-2 text-[13.5px] leading-relaxed text-muted-ink xl:mt-4">
+          <p className="hero-fade mt-5 hidden items-start gap-2 text-[13.5px] leading-relaxed text-muted-ink xl:mt-4 xl:flex">
             <MousePointer2 className="mt-[3px] size-3.5 shrink-0 text-brand-deep" aria-hidden="true" />
             <span>
               <span className="hidden xl:inline">{desktopHint}</span>
@@ -368,13 +380,41 @@ export function Hero() {
                 aria-pressed={revealed}
                 aria-label={revealed ? "Put the mask back on" : "Reveal the face under the mask"}
                 onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") setHovered(true);
+                  if (event.pointerType === "mouse") {
+                    setHovered(true);
+                    markRevealed();
+                  }
                 }}
                 onPointerLeave={(event) => {
                   if (event.pointerType === "mouse") setHovered(false);
                 }}
-                onClick={() => setLocked((value) => !value)}
+                onClick={() => {
+                  setLocked((value) => !value);
+                  markRevealed();
+                }}
               />
+              {/* First-visit nudge above the head (desktop, after a quiet beat) */}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute left-1/2 top-[1.5%] z-20 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-ink/12 bg-paper px-3.5 py-1.5 text-[12.5px] font-medium text-ink/75 shadow-[0_14px_30px_-18px_rgba(13,14,17,0.55)] transition-all duration-500 xl:inline-flex ${
+                  idleHint && !revealed ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0"
+                }`}
+              >
+                <MousePointer2 className="size-3.5 text-brand-deep" />
+                Hover the mask to unmask
+              </span>
+              {/* Mobile / tablet hint sitting on the stage itself */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/12 bg-paper/95 px-3 py-1.5 text-[12px] font-medium text-ink/75 shadow-[0_10px_24px_-14px_rgba(13,14,17,0.5)] xl:hidden"
+              >
+                <MousePointer2 className="size-3 text-brand-deep" />
+                {revealed
+                  ? locked
+                    ? "Tap the figure again to mask up"
+                    : "Tap the figure to keep it unmasked"
+                  : "Tap the mask to reveal the face"}
+              </span>
             </div>
           </div>
         </div>
@@ -436,23 +476,19 @@ export function Hero() {
             event.preventDefault();
             scrollToHash("#contact");
           }}
-          className="hero-pill absolute bottom-7 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-3 rounded-full border border-ink/10 bg-paper py-2.5 pl-4 pr-5 text-[14px] shadow-[0_18px_40px_-22px_rgba(13,14,17,0.55)] transition-colors hover:border-ink/30 xl:inline-flex"
+          className="hero-pill group absolute bottom-7 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-ink/12 bg-paper py-2 pl-4 pr-2 text-[14px] shadow-[0_24px_50px_-24px_rgba(13,14,17,0.65)] transition-[border-color,box-shadow] duration-500 hover:border-ink/30 hover:shadow-[0_28px_60px_-24px_rgba(13,14,17,0.78)] xl:inline-flex"
         >
-          <span className="relative flex size-2">
-            <span className="brand-ring absolute inline-flex size-full rounded-full bg-emerald-500" />
-            <span className="relative inline-flex size-2 rounded-full bg-emerald-600" />
-          </span>
+          <PixelMark className="mr-0.5" />
           <ShinyText
             text="Open to new opportunities"
             color="#4a4741"
             shineColor="#0d0e11"
             speed={3.2}
-            className="text-[14px] font-medium"
+            className="pl-1.5 pr-1 text-[14px] font-medium"
           />
-          <span className="h-4 w-px bg-ink/15" />
-          <span className="inline-flex items-center gap-1 font-semibold text-ink">
+          <span className="ml-1.5 inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[13.5px] font-semibold text-paper transition-colors duration-300 group-hover:bg-brand group-hover:text-brand-ink">
             Let&apos;s talk
-            <ArrowUpRight className="size-4 text-brand" />
+            <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </span>
         </a>
       </div>

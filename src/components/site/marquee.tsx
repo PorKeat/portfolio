@@ -11,7 +11,7 @@ function Star() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="mx-6 size-[18px] shrink-0 text-brand md:mx-8 md:size-[22px]"
+      className="mx-6 size-[18px] shrink-0 text-ink/85 md:mx-8 md:size-[22px]"
       aria-hidden="true"
     >
       <path
@@ -38,6 +38,11 @@ export function Marquee() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let tick: (() => void) | null = null;
+    let hovered = false;
+    const onEnter = () => { hovered = true; };
+    const onLeave = () => { hovered = false; };
+    wrap.addEventListener("pointerenter", onEnter);
+    wrap.addEventListener("pointerleave", onLeave);
 
     const ctx = gsap.context(() => {
       const tween = gsap.to(track, { xPercent: -50, ease: "none", duration: 44, repeat: -1 });
@@ -48,20 +53,23 @@ export function Marquee() {
         start: "top bottom",
         end: "bottom top",
         onUpdate: (self) => {
-          boost.target = gsap.utils.clamp(0, 5, Math.abs(self.getVelocity()) / 900);
+          // signed: scrolling back up briefly reverses the ticker
+          boost.target = gsap.utils.clamp(-3.5, 5, self.getVelocity() / 900);
         },
       });
 
       tick = () => {
         boost.target *= 0.9;
         boost.value += (boost.target - boost.value) * 0.09;
-        tween.timeScale(1 + boost.value);
+        tween.timeScale(hovered ? 0.14 : 1 + boost.value);
       };
       gsap.ticker.add(tick);
     }, wrap);
 
     return () => {
       if (tick) gsap.ticker.remove(tick);
+      wrap.removeEventListener("pointerenter", onEnter);
+      wrap.removeEventListener("pointerleave", onLeave);
       ctx.revert();
     };
   }, []);
@@ -69,7 +77,7 @@ export function Marquee() {
   return (
     <div
       ref={wrapRef}
-      className="field-ink relative overflow-hidden border-y border-ink py-5 md:py-6"
+      className="field-brand relative overflow-hidden border-y border-ink py-5 md:py-6"
     >
       <div ref={trackRef} className="marquee-track flex w-max items-center">
         {[0, 1].map((copy) => (
@@ -80,7 +88,7 @@ export function Marquee() {
           >
             {marqueeItems.map((item) => (
               <li key={`${copy}-${item}`} className="flex items-center">
-                <span className="display-face whitespace-nowrap text-[26px] text-paper md:text-[34px]">
+                <span className="display-face whitespace-nowrap text-[26px] text-ink md:text-[34px]">
                   {item}
                 </span>
                 <Star />

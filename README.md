@@ -120,6 +120,34 @@ scripts/
 8. **Contact (`#contact`)** — orange field, copy-email, mailto form, socials.
 9. **Footer** — giant wordmark, links, back to top.
 
+### UI polish layer
+
+- **Sticky contextual nav** (`sticky-nav.tsx`): slides in after the hero, hides on scroll-down,
+  returns on scroll-up, highlights the current section (`aria-current="location"`) and carries a
+  2px vermilion scroll-progress hairline.
+- **First-load pixel wipe** (`page-wipe.tsx`): 10×6 ink tiles peel away diagonally in pure CSS
+  (~0.6s, hidden under reduced motion). A static paper **grain** (`body::after`) sits over the page
+  and the orange contact field carries a faint dot grid.
+- **Hero:** availability pill is now a two-tone capsule (pixel mark + label + ink "Let's talk" chip,
+  no green dot); after ~5s idle a "Hover the mask to unmask" chip appears above the head, and the
+  touch hint lives on the stage itself.
+- **Marquee:** vermilion strip with ink type/stars; slows almost to a stop on hover, accelerates
+  with scroll velocity and briefly reverses when scrolling back up.
+- **About:** words ignite `--brand-deep` as the scrub statement passes.
+- **Status band:** heatmap gains month ticks, a ring on today's cell and a cursor-following tooltip
+  ("5 contributions · Dec 19, 2026").
+- **Process scene:** giant ghost numerals behind each panel, artefact pieces cascade in when a step
+  becomes active, incoming panels settle with a slight scale/opacity and the rail steps are
+  buttons that scroll straight to that step.
+- **Work:** filter tabs use a sliding pill with per-category counts; project browser frames tilt
+  (~4°) with a cursor glare; the case-study dialog is an editorial split (media column / scrollable
+  content) with previous/next buttons, `←`/`→` keys and a counter.
+- **Headings:** every section h2 rises out of a clip (`rise-heading.tsx`), matching the hero name.
+- **Contact:** inline "Opening your mail app…" state with spinner; submit button uses dark ink on
+  brand for AA contrast on the orange field (focus rings there switch to ink).
+- **Footer:** wordmark rises from a clip on scroll and **pixel-shatters into embers** on hover; the
+  sign-off line shows the live Phnom Penh time + availability.
+
 ### Command palette (`⌘K` / `Ctrl+K`)
 
 A global shadcn `Command` dialog mounted in `providers.tsx`:

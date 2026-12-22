@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -11,6 +11,7 @@ import { projects } from "@/data/projects";
 import { site } from "@/data/site";
 import { scrollToHash } from "@/lib/scroll";
 import { Reveal } from "./reveal";
+import { RiseHeading } from "./rise-heading";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -70,12 +71,66 @@ const MAP_H = 7 * (CELL + GAP) - GAP;
 const RANGE_LABEL = `${MONTH_FMT.format(new Date(contributions.start))} – ${MONTH_FMT.format(
   new Date(contributions.end),
 )}`;
+const MONTH_TICK_FMT = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
+const PRETTY_DATE_FMT = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const MAP_TOP = 18;
+const TODAY_DATE = contributions.days[contributions.days.length - 1]?.date;
+// One label at the first week column of each month.
+const MONTHS = (() => {
+  const out: { col: number; label: string }[] = [];
+  let last = -1;
+  contributions.days.forEach((day, index) => {
+    if (index % 7 !== 0) return;
+    const d = new Date(day.date);
+    const m = d.getUTCMonth();
+    if (m !== last) {
+      last = m;
+      out.push({ col: Math.floor(index / 7), label: MONTH_TICK_FMT.format(d) });
+    }
+  });
+  return out;
+})();
 
 export function StatusBand() {
   const sectionRef = useRef<HTMLElement>(null);
   const heatRef = useRef<HTMLDivElement>(null);
   const [time, setTime] = useState("--:--:--");
   const [day, setDay] = useState("");
+  const tipRef = useRef<HTMLDivElement>(null);
+
+  const handleHeatMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const tip = tipRef.current;
+    if (!tip) return;
+    const target = event.target as SVGElement;
+    if (!target || target.tagName.toLowerCase() !== "rect") {
+      tip.style.opacity = "0";
+      return;
+    }
+    const idx = Number(target.getAttribute("data-i"));
+    const item = contributions.days[idx];
+    if (!item) {
+      tip.style.opacity = "0";
+      return;
+    }
+    const label = `${item.count} contribution${item.count === 1 ? "" : "s"} · ${PRETTY_DATE_FMT.format(new Date(item.date))}`;
+    if (tip.textContent !== label) tip.textContent = label;
+    const host = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - host.left;
+    const y = event.clientY - host.top;
+    const width = tip.offsetWidth || 150;
+    const clampedX = Math.max(0, Math.min(host.width - width, x - width / 2));
+    tip.style.transform = `translate(${clampedX.toFixed(1)}px, ${Math.max(0, y - 44).toFixed(1)}px)`;
+    tip.style.opacity = "1";
+  };
+
+  const handleHeatLeave = () => {
+    if (tipRef.current) tipRef.current.style.opacity = "0";
+  };
 
   // Live Phnom Penh clock (GMT+7, no DST).
   useEffect(() => {
@@ -128,9 +183,12 @@ export function StatusBand() {
     <section id="status" ref={sectionRef} className="section-pad relative bg-paper-deep">
       <div className="frame">
         <Reveal className="status-head grid gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 className="status-title display-face text-[clamp(46px,6.2vw,94px)] lg:col-span-6">
+          <RiseHeading
+            as="h2"
+            className="status-title display-face text-[clamp(46px,6.2vw,94px)] lg:col-span-6"
+          >
             Always on.
-          </h2>
+          </RiseHeading>
           <p className="status-lead max-w-[48ch] text-[16px] leading-[1.65] text-ink/75 lg:col-span-6 lg:justify-self-end lg:pb-2">
             A quick status read — the local time in Phnom Penh, what I pushed last, and how the
             year in code is shaping up.
@@ -168,7 +226,7 @@ export function StatusBand() {
                   <p className="mt-2 font-display text-[clamp(34px,3.2vw,46px)] leading-none tracking-[0.03em] tabular-nums">
                     {time}
                   </p>
-                  <p className="mt-2.5 text-[12.5px] leading-relaxed text-paper/50">
+                  <p className="mt-2.5 text-[12.5px] leading-relaxed text-paper/65">
                     {day || "Phnom Penh"}
                     <br />
                     Phnom Penh · GMT+7
@@ -190,7 +248,7 @@ export function StatusBand() {
                       <span className="block font-display text-[clamp(34px,3.2vw,46px)] leading-none text-paper transition-colors group-hover:text-brand">
                         {latest.repo}
                       </span>
-                      <span className="mt-2.5 block text-[12.5px] leading-relaxed text-paper/50">
+                      <span className="mt-2.5 block text-[12.5px] leading-relaxed text-paper/65">
                         {shortDate(latest.date)} · {latest.sha}
                         <span className="mt-0.5 line-clamp-2 block text-paper/75">{latest.message}</span>
                       </span>
@@ -303,26 +361,49 @@ export function StatusBand() {
                   </p>
                 </div>
 
-                <div className="mt-6">
+                <div
+                  className="relative mt-6"
+                  onPointerMove={handleHeatMove}
+                  onPointerLeave={handleHeatLeave}
+                >
+                  <div
+                    ref={tipRef}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-0 top-0 z-10 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[11.5px] font-medium text-paper opacity-0 shadow-[0_10px_24px_-12px_rgba(13,14,17,0.7)]"
+                  />
                   <svg
-                    viewBox={`0 0 ${MAP_W} ${MAP_H}`}
+                    viewBox={`0 0 ${MAP_W} ${MAP_H + MAP_TOP}`}
                     className="h-auto w-full"
                     role="img"
                     aria-label={`GitHub contribution heatmap from ${RANGE_LABEL}: ${contributions.total} contributions across ${contributions.days.length} days.`}
                   >
+                    {MONTHS.map((month) => (
+                      <text
+                        key={`${month.col}-${month.label}`}
+                        x={month.col * (CELL + GAP)}
+                        y={10}
+                        fontSize={11}
+                        className="fill-muted-ink"
+                      >
+                        {month.label}
+                      </text>
+                    ))}
                     {contributions.days.map((item, index) => {
                       const col = Math.floor(index / 7);
                       const row = index % 7;
+                      const isToday = item.date === TODAY_DATE;
                       return (
                         <rect
                           key={item.date}
+                          data-i={index}
                           className="hm-cell"
                           x={col * (CELL + GAP)}
-                          y={row * (CELL + GAP)}
+                          y={MAP_TOP + row * (CELL + GAP)}
                           width={CELL}
                           height={CELL}
                           rx={2.5}
                           fill={LEVEL_FILL[item.level] ?? LEVEL_FILL[0]}
+                          {...(isToday ? { stroke: "#0d0e11", strokeWidth: 1.4, strokeOpacity: 0.6 } : {})}
                         >
                           <title>{`${item.count} contribution${item.count === 1 ? "" : "s"} on ${item.date}`}</title>
                         </rect>

@@ -50,7 +50,7 @@ export function Nav() {
             onClick={() => window.dispatchEvent(new Event("pf:command"))}
             aria-label="Open command palette"
             title="Search — ⌘K"
-            className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-ink/15 text-ink/65 transition-colors hover:border-ink/40 hover:text-ink xl:w-auto xl:px-4"
+            className="inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-ink/15 text-ink/65 transition-colors hover:border-ink/40 hover:text-ink xl:w-auto xl:px-4"
           >
             <Search className="size-4" />
             <span className="hidden text-[13.5px] font-medium xl:inline">Search</span>
@@ -70,7 +70,7 @@ export function Nav() {
           <a
             href="#contact"
             onClick={go("#contact")}
-            className="hidden h-10 items-center rounded-full bg-ink px-5 text-[14px] font-medium text-paper transition-colors hover:bg-brand hover:text-brand-ink sm:inline-flex"
+            className="hidden h-11 items-center rounded-full bg-ink px-5 text-[14px] font-medium text-paper transition-colors hover:bg-brand hover:text-brand-ink sm:inline-flex"
           >
             Let&apos;s talk
           </a>
@@ -80,7 +80,7 @@ export function Nav() {
               <button
                 type="button"
                 aria-label="Open menu"
-                className="inline-flex size-10 items-center justify-center rounded-full border border-ink/20 text-ink transition-colors hover:bg-ink hover:text-paper lg:hidden"
+                className="inline-flex size-11 items-center justify-center rounded-full border border-ink/20 text-ink transition-colors hover:bg-ink hover:text-paper lg:hidden"
               >
                 <Menu className="size-[18px]" />
               </button>

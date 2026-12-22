@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { PageWipe } from "@/components/site/page-wipe";
 import { SiteProviders } from "@/components/site/providers";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        <PageWipe />
         <SmoothScroll />
         <SiteProviders>{children}</SiteProviders>
       </body>

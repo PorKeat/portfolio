@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { ArrowUpRight, ExternalLink, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, Star } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -43,6 +43,40 @@ function ProjectCard({
   const stats = repoStats(project.repoName.split("/")[1] ?? project.slug);
   const reversed = index % 2 === 1;
   const cardRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const glareRef = useRef<HTMLSpanElement>(null);
+
+  // Subtle mouse-tracking tilt + glare on the browser frame (fine pointers only).
+  const handleFrameMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const frame = frameRef.current;
+    if (!frame || event.pointerType !== "mouse") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = frame.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width - 0.5;
+    const py = (event.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(frame, {
+      rotationX: -py * 3.6,
+      rotationY: px * 4.5,
+      transformPerspective: 950,
+      duration: 0.55,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+    if (glareRef.current) {
+      glareRef.current.style.setProperty("--gx", `${((px + 0.5) * 100).toFixed(1)}%`);
+      glareRef.current.style.setProperty("--gy", `${((py + 0.5) * 100).toFixed(1)}%`);
+    }
+  };
+  const handleFrameLeave = () => {
+    if (!frameRef.current) return;
+    gsap.to(frameRef.current, {
+      rotationX: 0,
+      rotationY: 0,
+      duration: 0.7,
+      ease: "power3.out",
+      overwrite: "auto",
+    });
+  };
 
   // Layered scroll parallax: the screenshot drifts inside its browser frame.
   useGSAP(
@@ -87,7 +121,21 @@ function ProjectCard({
             className="group relative block w-full cursor-pointer text-left"
             aria-label={`Open case study for ${project.name}`}
           >
-            <div className="browser-frame">
+            <div
+              ref={frameRef}
+              onPointerMove={handleFrameMove}
+              onPointerLeave={handleFrameLeave}
+              className="browser-frame relative will-change-transform"
+            >
+              <span
+                ref={glareRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10 rounded-[14px] opacity-0 mix-blend-screen transition-opacity duration-500 group-hover:opacity-100"
+                style={{
+                  background:
+                    "radial-gradient(340px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.17), transparent 65%)",
+                }}
+              />
               <div className="browser-bar flex h-9 items-center gap-2 px-4">
                 <span className="flex gap-1.5" aria-hidden="true">
                   <span className="size-2 rounded-full bg-white/15" />
@@ -215,6 +263,49 @@ export function Work() {
   const [filter, setFilter] = useState<Filter>("all");
   const [active, setActive] = useState<Project | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const activeIndex = active ? projects.findIndex((project) => project.slug === active.slug) : -1;
+
+  const counts = useMemo(() => {
+    const map: Record<Filter, number> = { all: projects.length, platform: 0, devops: 0, product: 0 };
+    for (const project of projects) map[project.category] += 1;
+    return map;
+  }, []);
+
+  const stepProject = (direction: 1 | -1) => {
+    if (!active) return;
+    const index = projects.findIndex((project) => project.slug === active.slug);
+    if (index < 0) return;
+    setActive(projects[(index + direction + projects.length) % projects.length]);
+  };
+
+  // Sliding pill behind the active filter tab.
+  useEffect(() => {
+    const list = listRef.current;
+    const indicator = indicatorRef.current;
+    if (!list || !indicator) return;
+    const move = () => {
+      const tab = list.querySelector<HTMLElement>('[data-active], [data-state="active"], [aria-selected="true"]');
+      if (!tab) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gsap.to(indicator, {
+        x: tab.offsetLeft,
+        y: tab.offsetTop,
+        width: tab.offsetWidth,
+        height: tab.offsetHeight,
+        duration: reduced ? 0 : 0.45,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    };
+    const raf = window.requestAnimationFrame(move);
+    window.addEventListener("resize", move);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", move);
+    };
+  }, [filter]);
 
   // Opposing drift on the section heading vs. the intro column.
   useGSAP(
@@ -283,19 +374,31 @@ export function Work() {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 lg:mt-12">
           <Tabs value={filter} onValueChange={(value) => setFilter(value as Filter)} className="max-w-full">
-            <TabsList className="h-auto max-w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-full border border-paper/15 bg-transparent p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <TabsList
+              ref={listRef}
+              className="relative isolate h-auto max-w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-full border border-paper/15 bg-transparent p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              <span
+                ref={indicatorRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 top-0 -z-10 rounded-full bg-paper"
+                style={{ width: 0, height: 0 }}
+              />
               {projectFilters.map((item) => (
                 <TabsTrigger
                   key={item.value}
                   value={item.value}
-                  className="h-9 flex-none rounded-full px-4 text-[13.5px] font-medium text-paper/65 transition-colors after:hidden hover:text-paper data-active:bg-paper data-active:text-ink"
+                  className="relative h-9 flex-none rounded-full px-4 text-[13.5px] font-medium text-paper/60 transition-colors after:hidden hover:bg-transparent hover:text-paper data-active:bg-transparent data-active:text-ink"
                 >
                   {item.label}
+                  <span aria-hidden="true" className="ml-1.5 text-[11.5px] tabular-nums opacity-55">
+                    {counts[item.value]}
+                  </span>
                 </TabsTrigger>
               ))}
             </TabsList>
           </Tabs>
-          <p className="hidden text-[13px] tabular-nums text-dark-muted sm:block" aria-live="polite">
+          <p className="w-full text-right text-[12.5px] tabular-nums text-dark-muted sm:w-auto sm:text-[13px]" aria-live="polite">
             Showing {filtered.length} of {projects.length} projects
           </p>
         </div>
@@ -331,20 +434,48 @@ export function Work() {
 
       {/* Case study dialog */}
       <Dialog open={active !== null} onOpenChange={(open) => !open && setActive(null)}>
-        <DialogContent className="max-h-[90svh] gap-0 overflow-y-auto rounded-2xl bg-paper p-0 text-ink ring-0 [&_[data-slot=dialog-close]]:top-3 [&_[data-slot=dialog-close]]:right-3 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:bg-ink [&_[data-slot=dialog-close]]:text-paper [&_[data-slot=dialog-close]]:hover:bg-brand [&_[data-slot=dialog-close]]:hover:text-brand-ink sm:max-w-2xl">
+        <DialogContent
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight") {
+              event.preventDefault();
+              stepProject(1);
+            } else if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              stepProject(-1);
+            }
+          }}
+          className="max-h-[88svh] gap-0 overflow-hidden rounded-2xl bg-paper p-0 text-ink ring-0 [&_[data-slot=dialog-close]]:top-3 [&_[data-slot=dialog-close]]:right-3 [&_[data-slot=dialog-close]]:z-20 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:bg-ink [&_[data-slot=dialog-close]]:text-paper [&_[data-slot=dialog-close]]:hover:bg-brand [&_[data-slot=dialog-close]]:hover:text-brand-ink sm:max-w-4xl md:grid md:grid-cols-[0.95fr_1.05fr]"
+        >
           {active && (
             <>
-              <div className="relative aspect-[16/8.6] w-full overflow-hidden bg-ink">
+              {/* Editorial split: full-bleed media column on desktop */}
+              <div className="relative hidden min-h-[560px] overflow-hidden bg-ink md:block">
                 <Image
                   src={active.image}
                   alt={active.imageAlt}
                   fill
-                  sizes="(min-width: 640px) 672px, 100vw"
+                  sizes="(min-width: 768px) 46vw, 100vw"
                   className="object-cover object-top"
                 />
+                <span
+                  className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/70 via-black/20 to-transparent px-5 pb-4 pt-16 text-[12px] font-medium text-paper/85"
+                  aria-hidden="true"
+                >
+                  <span className="font-mono">{active.repoName}</span>
+                  <span className="tabular-nums">{active.year}</span>
+                </span>
               </div>
-              <div className="p-6 sm:p-8">
-                <p className="text-[13px] font-medium text-brand">
+              <div className="max-h-[88svh] overflow-y-auto p-6 sm:p-8">
+                <div className="relative -mx-6 -mt-6 mb-6 aspect-[16/9] overflow-hidden bg-ink sm:-mx-8 sm:-mt-8 md:hidden">
+                  <Image
+                    src={active.image}
+                    alt={active.imageAlt}
+                    fill
+                    sizes="100vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <p className="text-[13px] font-medium text-brand-deep">
                   {active.kind} · {active.year}
                 </p>
                 <DialogTitle className="display-face mt-2 text-[clamp(36px,5vw,54px)] leading-[0.9]">
@@ -401,6 +532,37 @@ export function Work() {
                     <GitHubIcon className="size-4" />
                     View source on GitHub
                   </a>
+                </div>
+
+                {/* Prev / next case study */}
+                <div className="mt-8 flex items-center justify-between gap-3 border-t hairline pt-5">
+                  <button
+                    type="button"
+                    onClick={() => stepProject(-1)}
+                    className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full py-1.5 pr-3 text-left text-[14px] font-semibold text-ink/80 transition-colors hover:text-ink"
+                    aria-label={`Previous case study: ${projects[(activeIndex - 1 + projects.length) % projects.length].name}`}
+                  >
+                    <ArrowLeft className="size-4 shrink-0 transition-transform duration-300 group-hover:-translate-x-0.5" />
+                    <span>
+                      <span className="block text-[11.5px] font-normal text-muted-ink">Previous</span>
+                      {projects[(activeIndex - 1 + projects.length) % projects.length].name}
+                    </span>
+                  </button>
+                  <span className="font-mono text-[11.5px] tabular-nums text-muted-ink">
+                    0{activeIndex + 1} / 0{projects.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => stepProject(1)}
+                    className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full py-1.5 pl-3 text-right text-[14px] font-semibold text-ink/80 transition-colors hover:text-ink"
+                    aria-label={`Next case study: ${projects[(activeIndex + 1) % projects.length].name}`}
+                  >
+                    <span>
+                      <span className="block text-[11.5px] font-normal text-muted-ink">Next</span>
+                      {projects[(activeIndex + 1) % projects.length].name}
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  </button>
                 </div>
               </div>
             </>
