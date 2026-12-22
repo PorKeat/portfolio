@@ -201,11 +201,13 @@ export function Hero() {
             { y: -150, autoAlpha: 0, immediateRender: false },
             0,
           )
-          .fromTo(".hero-pill", REST, { y: 26, autoAlpha: 0, immediateRender: false }, 0)
+          // Keep the figure flush to the section floor and the availability pill
+          // opaque as it leaves: lifting/fading them opened a blank gap with a
+          // clipped torso and a ghosted pill between the hero and the marquee.
           .fromTo(
             ".hero-stage-parallax",
             STAGE_REST,
-            { yPercent: -10.5, scale: 0.94, immediateRender: false },
+            { yPercent: 0, scale: 0.965, immediateRender: false },
             0,
           );
         return () => {
@@ -237,7 +239,7 @@ export function Hero() {
           .fromTo(
             ".hero-stage-parallax",
             STAGE_REST,
-            { yPercent: -6, scale: 0.96, immediateRender: false },
+            { yPercent: 0, scale: 0.975, immediateRender: false },
             0,
           );
         return () => {
