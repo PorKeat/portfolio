@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, Copy, Download, Loader2, Mail, MapPin, Send } from
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,16 +23,20 @@ const socials = [
   { label: "Telegram", handle: site.telegramHandle, href: site.telegram, Icon: TelegramIcon },
 ];
 
+type SendStatus = "idle" | "sending" | "sent" | "error";
+
 export function Contact() {
   const [copied, setCopied] = useState(false);
-  const [opening, setOpening] = useState(false);
-  const openTimer = useRef<number | null>(null);
+  const [status, setStatus] = useState<SendStatus>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [fallbackHref, setFallbackHref] = useState("");
+  const [sentTo, setSentTo] = useState("");
+  const startedAt = useRef(0);
   const sectionRef = useRef<HTMLElement>(null);
 
+  // Client-only form-open timestamp for the honeypot timing check.
   useEffect(() => {
-    return () => {
-      if (openTimer.current) window.clearTimeout(openTimer.current);
-    };
+    startedAt.current = Date.now();
   }, []);
 
   // Soft opposing drift: the copy rides slower than the form card.
@@ -66,26 +70,60 @@ export function Contact() {
     }
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (status === "sending") return;
+
     const form = event.currentTarget;
     const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
+    const company = String(data.get("company") ?? "").trim();
 
-    const subject = encodeURIComponent(`Portfolio enquiry from ${name || "a visitor"}`);
-    const body = encodeURIComponent(
-      `${message}\n\n${name || "Visitor"}${email ? ` (${email})` : ""}`,
-    );
-    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
-    toast.info("Opening your mail app", {
-      description: `If nothing happens, write to ${site.email}.`,
-    });
-    form.reset();
-    setOpening(true);
-    if (openTimer.current) window.clearTimeout(openTimer.current);
-    openTimer.current = window.setTimeout(() => setOpening(false), 2800);
+    const fallback = `mailto:${site.email}?subject=${encodeURIComponent(
+      `Portfolio enquiry from ${name || "a visitor"}`,
+    )}&body=${encodeURIComponent(`${message}\n\n${name || "Visitor"}${email ? ` (${email})` : ""}`)}`;
+    setFallbackHref(fallback);
+
+    setStatus("sending");
+    setErrorMessage("");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          company,
+          elapsedMs: startedAt.current ? Date.now() - startedAt.current : 0,
+        }),
+      });
+      const result = (await response.json().catch(() => null)) as
+        | { ok?: boolean; error?: string }
+        | null;
+      if (!response.ok || !result?.ok) {
+        throw new Error(result?.error || "Couldn't send the message right now.");
+      }
+
+      setStatus("sent");
+      setSentTo(email);
+      form.reset();
+      startedAt.current = Date.now();
+      toast.success("Message sent", {
+        description: "It landed in Seng's inbox. Thanks for reaching out.",
+      });
+    } catch (error) {
+      const detail =
+        error instanceof Error && error.message
+          ? error.message
+          : "Couldn't send the message right now.";
+      setStatus("error");
+      setErrorMessage(detail);
+      toast.error("Message not sent", { description: `Email ${site.email} instead.` });
+    }
   };
 
   return (
@@ -171,11 +209,27 @@ export function Contact() {
           <Reveal className="contact-card lg:col-span-5" y={36} delay={0.1}>
             <form
               onSubmit={handleSubmit}
-              className="rounded-3xl bg-paper p-6 text-ink shadow-[0_36px_80px_-44px_rgba(24,7,2,0.55)] sm:p-8"
+              aria-busy={status === "sending"}
+              className="relative rounded-3xl bg-paper p-6 text-ink shadow-[0_36px_80px_-44px_rgba(24,7,2,0.55)] sm:p-8"
             >
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="text-[20px] font-semibold tracking-[-0.01em]">Send a message</h3>
-                <span className="text-[12.5px] text-muted-ink">Opens in your mail app</span>
+                <span className="text-[12.5px] text-muted-ink">Straight to my inbox</span>
+              </div>
+
+              {/* Honeypot: hidden from people, tempting to bots */}
+              <div
+                className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
+                aria-hidden="true"
+              >
+                <label htmlFor="contact-company">Company</label>
+                <input
+                  id="contact-company"
+                  name="company"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
               </div>
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -187,6 +241,7 @@ export function Contact() {
                     id="contact-name"
                     name="name"
                     required
+                    maxLength={120}
                     autoComplete="name"
                     placeholder="Your name"
                     className="h-12 rounded-xl border-ink/15 bg-paper px-3.5 text-[15px] placeholder:text-ink/40 focus-visible:border-ink focus-visible:ring-ink/10"
@@ -201,6 +256,7 @@ export function Contact() {
                     name="email"
                     type="email"
                     required
+                    maxLength={254}
                     autoComplete="email"
                     placeholder="you@company.com"
                     className="h-12 rounded-xl border-ink/15 bg-paper px-3.5 text-[15px] placeholder:text-ink/40 focus-visible:border-ink focus-visible:ring-ink/10"
@@ -216,6 +272,8 @@ export function Contact() {
                   id="contact-message"
                   name="message"
                   required
+                  minLength={5}
+                  maxLength={5000}
                   rows={5}
                   placeholder="What are you building?"
                   className="min-h-[136px] rounded-xl border-ink/15 bg-paper px-3.5 py-3 text-[15px] leading-relaxed placeholder:text-ink/40 focus-visible:border-ink focus-visible:ring-ink/10"
@@ -224,13 +282,13 @@ export function Contact() {
 
               <Button
                 type="submit"
-                disabled={opening}
+                disabled={status === "sending"}
                 className="mt-5 h-12 w-full cursor-pointer rounded-full bg-ink px-6 text-[15px] font-semibold text-paper hover:bg-brand hover:text-brand-ink disabled:opacity-80"
               >
-                {opening ? (
+                {status === "sending" ? (
                   <>
                     <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
-                    Opening your mail app…
+                    Sending…
                   </>
                 ) : (
                   <>
@@ -239,6 +297,36 @@ export function Contact() {
                   </>
                 )}
               </Button>
+
+              {status === "sent" && (
+                <p
+                  role="status"
+                  className="mt-3 flex items-start gap-2 rounded-xl bg-emerald-600/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-emerald-900"
+                >
+                  <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    Message sent — it landed in my inbox
+                    {sentTo ? `, and I can reply to ${sentTo}` : ""}. Thanks for reaching out.
+                  </span>
+                </p>
+              )}
+              {status === "error" && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-xl bg-red-600/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-red-900"
+                >
+                  {errorMessage}{" "}
+                  {fallbackHref && (
+                    <a
+                      href={fallbackHref}
+                      className="font-semibold underline decoration-red-900/40 underline-offset-2 hover:decoration-red-900"
+                    >
+                      Open it in your mail app instead
+                    </a>
+                  )}
+                </p>
+              )}
+
               <p className="mt-3 text-center text-[12.5px] leading-relaxed text-muted-ink">
                 Prefer email? Write to{" "}
                 <a

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import gsap from "gsap";
@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import CountUp from "@/components/reactbits/CountUp";
 import ShinyText from "@/components/reactbits/ShinyText";
-import SplitText from "@/components/reactbits/SplitText";
 import { github } from "@/data/github";
 import { site } from "@/data/site";
 import { scrollToHash } from "@/lib/scroll";
@@ -44,6 +43,32 @@ const metaRows = [
 const HERO_ALT =
   "Illustrated portrait of Seng Porkeat in a black suit and white shirt, wearing a matte-black angular half-face mask with glowing vermilion chevrons.";
 
+function HeroWord({
+  text,
+  className,
+  step,
+  initial,
+}: {
+  text: string;
+  className: string;
+  step: number;
+  initial: number;
+}) {
+  return (
+    <span className={`${className} block`} aria-hidden="true">
+      {Array.from(text).map((char, index) => (
+        <span
+          key={`${char}-${index}`}
+          className="hero-char inline-block"
+          style={{ "--hero-char-delay": `${initial + index * step}ms` } as CSSProperties}
+        >
+          {char}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const pointerRef = useRef<PointerState>({ x: 0, y: 0 });
@@ -51,7 +76,37 @@ export function Hero() {
   const [posterVisible, setPosterVisible] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [stageEnabled, setStageEnabled] = useState(false);
   const revealed = hovered || locked;
+
+  // Keep the WebGL stage off critical-path mobile/tablet loads (CSS crossfade
+  // handles the reveal there) and mount it on idle only on fine-pointer desktop.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(min-width: 1280px) and (pointer: fine)").matches) return;
+    type IdleWindow = Window & {
+      requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    const idleWindow = window as IdleWindow;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+    const enable = () => setStageEnabled(true);
+    const schedule = () => {
+      if (idleWindow.requestIdleCallback) {
+        idleId = idleWindow.requestIdleCallback(enable, { timeout: 1800 });
+      } else {
+        timeoutId = window.setTimeout(enable, 900);
+      }
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (idleId !== undefined) idleWindow.cancelIdleCallback?.(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, []);
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -222,32 +277,8 @@ export function Hero() {
             style={{ fontSize: "clamp(4.6rem, min(11.35vw, 17.6vh), 10.9rem)" }}
             aria-label="Seng Porkeat"
           >
-            <span className="hero-line-1 block">
-              <SplitText
-                text="SENG"
-                tag="span"
-                splitType="chars"
-                delay={46}
-                duration={1.05}
-                trigger="load"
-                effect="rise"
-                ease="power4.out"
-                textAlign="left"
-              />
-            </span>
-            <span className="hero-line-2 block">
-              <SplitText
-                text="PORKEAT"
-                tag="span"
-                splitType="chars"
-                delay={34}
-                duration={1.05}
-                trigger="load"
-                effect="rise"
-                ease="power4.out"
-                textAlign="left"
-              />
-            </span>
+            <HeroWord text="SENG" className="hero-line-1" step={46} initial={40} />
+            <HeroWord text="PORKEAT" className="hero-line-2" step={34} initial={230} />
           </h1>
 
           <div className="hero-fade mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] font-medium text-ink/80 xl:mt-5">
@@ -325,13 +356,15 @@ export function Hero() {
                   />
                 </>
               )}
-              <HeroStage
-                pointerRef={pointerRef as RefObject<PointerState>}
-                scrollRef={scrollRef}
-                revealed={revealed}
-                onReady={handleStageReady}
-                className="absolute inset-0"
-              />
+              {stageEnabled && (
+                <HeroStage
+                  pointerRef={pointerRef as RefObject<PointerState>}
+                  scrollRef={scrollRef}
+                  revealed={revealed}
+                  onReady={handleStageReady}
+                  className="absolute inset-0"
+                />
+              )}
               {/* Hover / tap / keyboard target covering the head & mask */}
               <button
                 type="button"

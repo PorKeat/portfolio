@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { ArrowUpRight, Copy, Download, Hash, Mail } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 import {
   Command,
   CommandEmpty,
@@ -29,29 +29,20 @@ const shortcutClass = "ml-auto text-[11.5px] tracking-normal text-muted-ink grou
  * copy the email address or leave for GitHub / LinkedIn / Telegram.
  * Close it with Esc, or toggle with ⌘K again.
  */
-export function CommandPalette() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setOpen((value) => !value);
-      }
-    };
-    const onRequest = () => setOpen(true);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pf:command", onRequest);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pf:command", onRequest);
-    };
-  }, []);
-
-  const run = useCallback((action: () => void) => {
-    setOpen(false);
-    window.setTimeout(action, 140);
-  }, []);
+export function CommandPalette({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const run = useCallback(
+    (action: () => void) => {
+      onOpenChange(false);
+      window.setTimeout(action, 140);
+    },
+    [onOpenChange],
+  );
 
   const copyEmail = useCallback(() => {
     navigator.clipboard
@@ -70,7 +61,7 @@ export function CommandPalette() {
   }, []);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
         className="top-[12%] translate-y-0 gap-0 overflow-hidden rounded-2xl bg-paper p-0 text-ink ring-0 shadow-[0_44px_100px_-36px_rgba(13,14,17,0.6)] sm:max-w-xl"

@@ -10,8 +10,8 @@ covers; the work section is driven by real repositories from GitHub.
 | --- | --- |
 | Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
 | Styling | Tailwind CSS v4, shadcn/ui (Radix primitives) |
-| Motion | GSAP + ScrollTrigger + SplitText, Lenis smooth scroll |
-| Components | React Bits (SplitText, SpotlightCard, GlareHover, CountUp, ScrollReveal, ShinyText, ClickSpark) copied into `src/components/reactbits` |
+| Motion | GSAP + ScrollTrigger; hero name rises with pure CSS characters; Lenis smooth scroll (desktop, lazy-loaded) |
+| Components | React Bits (SpotlightCard, GlareHover, ScrollReveal, ShinyText, ClickSpark), a lightweight GSAP CountUp, and shadcn/ui primitives |
 | 3D hero | Three.js via `@react-three/fiber` + `@react-three/drei` (orthographic stage with separate face + mask layers, orbital halo, pointer tilt, scroll-driven parallax) |
 | Data | GitHub GraphQL/REST through the `gh` CLI → `src/data/github.generated.json` (profile, repos, languages, latest commits, contribution calendar) |
 | Command palette | shadcn `Command` (cmdk) inside a Dialog — `⌘K` / `Ctrl+K` |
@@ -48,8 +48,9 @@ src/
     site/              hero (+ WebGL stage), nav, marquee, about, work, toolbox, contact, footer
     reactbits/         vendored React Bits components (reactbits.dev registry, TS + Tailwind)
     ui/                shadcn/ui components (button, dialog, sheet, tabs, tooltip, sonner, …)
+  app/api/contact/     POST route: validation, honeypot/rate limit, Resend → FormSubmit delivery
   data/                projects.ts, site.ts, github.generated.json
-  lib/                 utils (cn), scroll helpers
+  lib/                 utils (cn), scroll helpers, notify (lazy sonner toasts)
 public/
   character/           hero-character-masked.webp (poster/fallback), hero-character-face.webp
                        (unmasked face), hero-mask.webp (mask-only RGBA layer),
@@ -96,7 +97,8 @@ scripts/
    runs the same shader in reverse, reassembling the mask pixel by pixel. Without WebGL or with
    reduced motion the static images crossfade by CSS instead. The keyboard/touch/hover control is
    a real `<button>` hotspot over the head with `aria-pressed`.
-4. **Motion.** `hero.tsx` runs the GSAP intro (nav, SplitText name, meta, CTAs, stage), then one
+4. **Motion.** The hero name rises character by character in pure CSS (`.hero-char` delays, no
+   runtime plugin). `hero.tsx` runs the GSAP intro (nav, meta, CTAs, stage), then one
    scrubbed master `ScrollTrigger` timeline per breakpoint: "SENG"/"PORKEAT", meta rows, stats rail,
    pill and the figure wrapper each leave the viewport at their own speed. The same trigger writes
    `0..1` progress into a ref the canvas reads every frame, so the halo expands/spins and the
@@ -127,7 +129,8 @@ scripts/
    each step, a progress rail, and step labels that light up as you move. On tablet/mobile and
    under reduced motion the panels stack and reveal in place.
 7. **Toolbox (`#toolbox`)** — live language split, skill groups, open-source counters.
-8. **Contact (`#contact`)** — orange field, copy-email, mailto form, socials.
+8. **Contact (`#contact`)** — orange field, copy-email, real message form (`POST /api/contact` →
+   Resend / FormSubmit, honeypot + rate limit + mailto fallback), socials, CV download.
 9. **Footer** — giant wordmark, links, back to top.
 
 ### UI polish layer
@@ -162,8 +165,9 @@ scripts/
   (~4°) with a cursor glare; the case-study dialog is an editorial split (media column / scrollable
   content) with previous/next buttons, `←`/`→` keys and a counter.
 - **Headings:** every section h2 rises out of a clip (`rise-heading.tsx`), matching the hero name.
-- **Contact:** inline "Opening your mail app…" state with spinner; submit button uses dark ink on
-  brand for AA contrast on the orange field (focus rings there switch to ink).
+- **Contact:** form posts to `/api/contact` with Sending… / Message sent (live region) / error +
+  prefilled mailto fallback states; hidden honeypot field and a 700ms submit-timing trap; submit
+  button uses dark ink on brand for AA contrast on the orange field (focus rings there switch to ink).
 - **Footer:** wordmark rises from a clip on scroll and **pixel-shatters into embers** on hover; the
   sign-off line shows the live Phnom Penh time + availability, and the Elsewhere list includes
   Download CV (PDF).
@@ -180,6 +184,11 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
 
 ## Accessibility & performance notes
 
+- **Mobile performance:** below 1280px (or coarse pointer) the WebGL hero stage never loads — the
+  poster/face images crossfade in CSS from the same hover/tap state. On desktop the 3D chunk
+  (`three`, R3F, drei) is dynamically imported only after load + browser idle. Lenis is desktop-only
+  and lazy; the command palette, sonner toasts and Lenis are split out; `motion/react` was replaced
+  by a small GSAP CountUp. Mobile Lighthouse Performance measured 92 / TBT 340ms (was 75 / 1.22s).
 - `prefers-reduced-motion`: Lenis, GSAP intros, ScrollTrigger reveals/parallax, React Bits
   animations, the WebGL stage and the pinned Process scene are skipped; the static poster, all
   content, the status band and the Process panels (stacked, no pin) remain visible, and the hero
@@ -189,7 +198,13 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
   touch devices.
 - Keyboard: skip link, visible focus rings, Radix dialogs/sheets/tabs with titles and labels.
 - Hero image is ~112 KB WebP with alpha; project media are 24–58 KB WebP at 1440×900.
-- No contact backend: the form composes a `mailto:` draft; the email can be copied with one click.
+- Contact form: `POST /api/contact` validates name/email/message, drops honeypot/speedy submissions
+  silently, rate-limits 5 requests per 10 minutes per IP, and sends with Resend when
+  `RESEND_API_KEY` is set (optional `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`, default inbox
+  `alexkgm2412@gmail.com`). With no key it falls back to FormSubmit AJAX for that inbox (one-time
+  activation email required). Failure returns a mailto fallback; the email can still be copied in
+  one click. Set `RESEND_API_KEY` (and verify sengporkeat.com in Resend, then
+  `CONTACT_FROM_EMAIL="Seng Porkeat <contact@sengporkeat.com>"`) for production delivery.
 
 ## SEO & sharing
 
