@@ -174,8 +174,12 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
 
 ## Deploy
 
-Static-friendly Next.js app; deploy to Vercel (or any Node host). Point `sengporkeat.com` at it after
-replacing the previous `Resonance` build. `metadataBase` and canonical URLs assume `https://sengporkeat.com`.
+Live at **https://sengporkeat.com** on Vercel (team `porkeats-projects`, project `portfolio`,
+Next.js preset, Node 24.x). The project is linked to `PorKeat/portfolio` `main`, so pushes to `main`
+deploy automatically; manual deploy with `vercel --prod --scope porkeats-projects`.
+`sengporkeat.com` is the production alias, `www.sengporkeat.com` 307-redirects to it, and the old
+`Resonance` deployment remains in the project's history for rollback via `vercel rollback`.
+`metadataBase` and canonical URLs assume `https://sengporkeat.com`.
 
 ## Credits
 
