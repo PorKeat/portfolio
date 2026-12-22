@@ -332,6 +332,25 @@ body::after {
   }
 }
 
+/* Hero nav link hairline */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  height: 1.5px;
+  width: 100%;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
 /* Floating glass navigation pill: adapts to paper, ink and brand fields */
 .nav-pill {
   --nav-bg: rgba(248, 246, 241, 0.8);

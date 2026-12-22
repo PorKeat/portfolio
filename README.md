@@ -123,12 +123,14 @@ scripts/
 
 ### UI polish layer
 
-- **Navigation** (`nav.tsx`, `sticky-nav.tsx`, `nav-sheet.tsx`): the hero uses a compact glass link
-  pill; after the hero a **floating adaptive glass pill** glides in, hides on scroll-down and returns
-  on scroll-up. It switches light/dark glass to stay legible over paper, ink and brand fields, slides
-  a tint under the active section (`aria-current="location"`), carries a vermilion scroll-progress
-  hairline along its base, and collapses to an animated two-line hamburger that opens a dark editorial
-  drawer (`NavSheet`) below `lg`.
+- **Navigation** (`nav.tsx`, `sticky-nav.tsx`, `nav-sheet.tsx`): the hero keeps it quiet — plain
+  editorial links with a vermilion hover hairline, one text-free search button with a `⌘K` hint and a
+  single "Let's talk" pill (GitHub and the alias live in the hero/footer, not the bar). After the
+  hero a **floating adaptive glass pill** glides in, hides on scroll-down and returns on scroll-up.
+  It switches light/dark glass over paper, ink and brand fields, slides a tint under the active
+  section (`aria-current="location"`), carries a vermilion scroll-progress hairline along its base,
+  and collapses to an animated two-line hamburger that opens a dark editorial drawer (`NavSheet`)
+  below `lg`.
 - **First-load pixel wipe** (`page-wipe.tsx`): 10×6 ink tiles peel away diagonally in pure CSS
   (~0.6s, hidden under reduced motion). A static paper **grain** (`body::after`) sits over the page
   and the orange contact field carries a faint dot grid.

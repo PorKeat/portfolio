@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUpRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { navLinks } from "@/data/site";
 import { scrollToHash } from "@/lib/scroll";
 import { MaskMark } from "./mask-mark";
@@ -163,7 +163,7 @@ export function StickyNav() {
       >
         <div
           data-theme={theme}
-          className={`nav-pill relative flex h-[58px] w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border pl-4 pr-2.5 ${
+          className={`nav-pill relative flex h-[56px] w-full max-w-[1040px] items-center justify-between gap-2 rounded-full border pl-4 pr-2.5 ${
             visible ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -174,11 +174,8 @@ export function StickyNav() {
             aria-label="Seng Porkeat, back to top"
           >
             <MaskMark className="size-7 transition-transform duration-500 group-hover:-rotate-6" />
-            <span className="text-[14.5px] font-semibold tracking-[-0.01em]">
+            <span className="whitespace-nowrap text-[14.5px] font-semibold tracking-[-0.01em]">
               Seng Porkeat
-            </span>
-            <span className="hidden border-l border-[color:var(--nav-border)] pl-2.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[color:var(--nav-fg-muted)] xl:inline">
-              Alex KGM
             </span>
           </a>
 
@@ -223,7 +220,7 @@ export function StickyNav() {
               className="inline-flex h-9 items-center gap-2 rounded-full px-2.5 text-[color:var(--nav-fg-muted)] transition-colors duration-300 hover:bg-[var(--nav-hover)] hover:text-[color:var(--nav-fg)]"
             >
               <Search className="size-4" />
-              <kbd className="hidden items-center rounded-md border border-[color:var(--nav-border)] bg-[var(--nav-hover)] px-1.5 font-mono text-[10.5px] leading-5 text-[color:var(--nav-fg-muted)] xl:inline-flex">
+              <kbd className="hidden font-mono text-[10.5px] leading-none tracking-tight text-[color:var(--nav-fg-muted)] opacity-70 xl:inline">
                 ⌘K
               </kbd>
             </button>
@@ -231,13 +228,9 @@ export function StickyNav() {
             <a
               href="#contact"
               onClick={go("#contact")}
-              className="group hidden h-9 items-center gap-1.5 rounded-full bg-brand pl-4 pr-3.5 text-[13px] font-semibold text-brand-ink shadow-[0_10px_24px_-12px_rgba(255,74,28,0.95)] transition-all duration-300 hover:-translate-y-px hover:bg-[#ff5b31] sm:inline-flex"
+              className="hidden h-9 items-center rounded-full bg-brand px-4 text-[13px] font-semibold text-brand-ink shadow-[0_10px_24px_-12px_rgba(255,74,28,0.95)] transition-all duration-300 hover:-translate-y-px hover:bg-[#ff5b31] sm:inline-flex"
             >
               Let&apos;s talk
-              <ArrowUpRight
-                className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                strokeWidth={2.4}
-              />
             </a>
 
             <button
