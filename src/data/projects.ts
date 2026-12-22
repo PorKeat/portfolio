@@ -168,9 +168,9 @@ export const projects: Project[] = [
     stack: ["Go", "Vue 3", "TypeScript", "SQLite", "Docker", "Apache-2.0"],
     repo: "https://github.com/PorKeat/LynxCI",
     repoName: "PorKeat/LynxCI",
-    image: "/projects/lynxci.webp",
+    image: "/projects/lynxci-app.webp",
     imageAlt:
-      "LynxCI cover: “Ship on your own terms.” beside a dark pipeline panel showing Clone, Build and Deploy stages with live logs.",
+      "LynxCI workspace in dark mode: the KubeView repository cockpit showing 75% build health, recent run bars and pipeline history with one failed lint run.",
     accent: "#2dd4a7",
   },
 ];
