@@ -50,21 +50,7 @@ export function Hero() {
   const [posterVisible, setPosterVisible] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [locked, setLocked] = useState(false);
-  const [idleHint, setIdleHint] = useState(false);
-  const [everRevealed, setEverRevealed] = useState(false);
   const revealed = hovered || locked;
-  const markRevealed = () => {
-    setEverRevealed(true);
-    setIdleHint(false);
-  };
-
-  // After a few quiet seconds the figure nudges first-time visitors to hover.
-  useEffect(() => {
-    if (everRevealed) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(() => setIdleHint(true), reduce ? 0 : 5200);
-    return () => window.clearTimeout(id);
-  }, [everRevealed]);
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -343,29 +329,13 @@ export function Hero() {
                 aria-pressed={revealed}
                 aria-label={revealed ? "Put the mask back on" : "Reveal the face under the mask"}
                 onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") {
-                    setHovered(true);
-                    markRevealed();
-                  }
+                  if (event.pointerType === "mouse") setHovered(true);
                 }}
                 onPointerLeave={(event) => {
                   if (event.pointerType === "mouse") setHovered(false);
                 }}
-                onClick={() => {
-                  setLocked((value) => !value);
-                  markRevealed();
-                }}
+                onClick={() => setLocked((value) => !value)}
               />
-              {/* First-visit nudge above the head (desktop, after a quiet beat) */}
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute left-1/2 top-[1.5%] z-20 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-ink/12 bg-paper px-3.5 py-1.5 text-[12.5px] font-medium text-ink/75 shadow-[0_14px_30px_-18px_rgba(13,14,17,0.55)] transition-all duration-500 xl:inline-flex ${
-                  idleHint && !revealed ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0"
-                }`}
-              >
-                <MousePointer2 className="size-3.5 text-brand-deep" />
-                Hover the mask to unmask
-              </span>
               {/* Mobile / tablet hint sitting on the stage itself */}
               <span
                 aria-hidden="true"

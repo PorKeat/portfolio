@@ -79,7 +79,9 @@ scripts/
    - `hero-character-face.webp` — the same cutout without the mask
    - `hero-mask.webp` — mask-only RGBA at the same 1254×1254 canvas
 3. **Stage.** `src/components/site/hero-stage.tsx` renders the face texture on one plane and the
-   mask layer on a second plane in front, plus the orbital halo, dots and ground shadow. The mask
+   mask layer on a second plane in front, plus an ember-glow orbital halo (tapered main arc with a
+   shoulder gap, dotted inner orbit, fine upper-left accent arc, warm bloom), orbiting ember /
+   ink-satellite / pixel-diamond markers and the ground shadow. The mask
    material is a custom **pixel-dissolve shader** (`MASK_FRAGMENT`): on hover (or tap / click /
    keyboard toggle) the mask breaks into a 72×72 grid of square cells that shrink, drift upward
    with a diagonal sweep plus per-cell randomness, burn vermilion at their edges and linger as a
@@ -134,9 +136,10 @@ scripts/
 - **First-load pixel wipe** (`page-wipe.tsx`): 10×6 ink tiles peel away diagonally in pure CSS
   (~0.6s, hidden under reduced motion). A static paper **grain** (`body::after`) sits over the page
   and the orange contact field carries a faint dot grid.
-- **Hero:** availability pill is now a two-tone capsule (pixel mark + label + ink "Let's talk" chip,
-  no green dot); after ~5s idle a "Hover the mask to unmask" chip appears above the head, and the
-  touch hint lives on the stage itself.
+- **Hero:** availability pill is a two-tone capsule (pixel mark + label + ink "Let's talk" chip, no
+  green dot). The hover instruction stays quietly under the CTA on desktop (and as a tap chip on the
+  stage for touch); no floating tooltip pops over the portrait. The halo behind the figure is an
+  ember-glow orbit rather than a plain ring.
 - **Marquee:** vermilion strip with ink type/stars; slows almost to a stop on hover, accelerates
   with scroll velocity and briefly reverses when scrolling back up.
 - **About:** words ignite `--brand-deep` as the scrub statement passes.

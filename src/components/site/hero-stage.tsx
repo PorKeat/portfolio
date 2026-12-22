@@ -129,6 +129,99 @@ function makeShadowTexture() {
   return tex;
 }
 
+function makeHaloTexture() {
+  const logical = 1024;
+  const scale = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = logical * scale;
+  canvas.height = logical * scale;
+  const ctx = canvas.getContext("2d")!;
+  ctx.scale(scale, scale);
+  const cx = 512;
+  const cy = 512;
+  const R = 356;
+
+  // Warm ember bloom sitting behind the portrait.
+  const bloom = ctx.createRadialGradient(cx, cy + 34, 0, cx, cy + 34, 500);
+  bloom.addColorStop(0, "rgba(255,74,28,0.16)");
+  bloom.addColorStop(0.4, "rgba(255,104,54,0.08)");
+  bloom.addColorStop(0.7, "rgba(255,140,90,0.028)");
+  bloom.addColorStop(1, "rgba(255,140,90,0)");
+  ctx.fillStyle = bloom;
+  ctx.fillRect(0, 0, logical, logical);
+
+  // Dotted inner orbit with occasional brighter "stars".
+  const dotCount = 58;
+  for (let i = 0; i < dotCount; i++) {
+    const a = (i / dotCount) * Math.PI * 2 + 0.16;
+    const star = i % 9 === 4;
+    const r = R * 0.82;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, star ? 2.1 : 1.1, 0, Math.PI * 2);
+    ctx.fillStyle = star ? "rgba(255,74,28,0.8)" : "rgba(255,74,28,0.34)";
+    ctx.fill();
+  }
+
+  const smooth = (e0: number, e1: number, x: number) => {
+    const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+  const strokeArc = (
+    startDeg: number,
+    endDeg: number,
+    radiusScale: number,
+    width: number,
+    peakAlpha: number,
+    steps: number,
+  ) => {
+    ctx.lineCap = "round";
+    ctx.lineWidth = width;
+    for (let i = 0; i < steps; i++) {
+      const t0 = i / steps;
+      const t1 = (i + 1) / steps;
+      const tMid = (t0 + t1) / 2;
+      const alpha = peakAlpha * smooth(0, 0.1, tMid) * (1 - smooth(0.9, 1, tMid));
+      if (alpha < 0.01) continue;
+      const a0 = ((startDeg + t0 * (endDeg - startDeg)) * Math.PI) / 180;
+      const a1 = ((startDeg + t1 * (endDeg - startDeg)) * Math.PI) / 180;
+      const r = R * radiusScale;
+      ctx.strokeStyle = `rgba(255,74,28,${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r);
+      ctx.lineTo(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r);
+      ctx.stroke();
+    }
+  };
+
+  // Main orbit: tapered vermilion sweep with a quiet gap at the shoulders.
+  strokeArc(121, 425, 1, 2.7, 0.95, 230);
+  // Fine outer accent arc over the upper-left shoulder.
+  strokeArc(196, 258, 1.08, 1.3, 0.58, 44);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function makeEmberTexture() {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, "rgba(255,74,28,0.5)");
+  g.addColorStop(0.35, "rgba(255,74,28,0.2)");
+  g.addColorStop(1, "rgba(255,74,28,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function CharacterRig({
   pointerRef,
   scrollRef,
@@ -177,11 +270,22 @@ function CharacterRig({
   const shadowTex = useMemo(() => makeShadowTexture(), []);
   useEffect(() => () => shadowTex.dispose(), [shadowTex]);
 
+  const haloTexture = useMemo(() => makeHaloTexture(), []);
+  const emberTexture = useMemo(() => makeEmberTexture(), []);
+  useEffect(
+    () => () => {
+      haloTexture.dispose();
+      emberTexture.dispose();
+    },
+    [haloTexture, emberTexture],
+  );
+
   // Square artwork, contained in the stage and anchored to its bottom edge.
   const plane = Math.min(viewport.height * 0.985, viewport.width * 0.985);
   const baseY = -viewport.height / 2 + plane / 2;
   const headY = baseY + plane * 0.165;
   const ringR = plane * 0.3;
+  const haloPlane = ringR * (1024 / 356);
 
   useEffect(() => {
     if (started.current) return;
@@ -253,40 +357,55 @@ function CharacterRig({
         <meshBasicMaterial map={shadowTex} transparent depthWrite={false} />
       </mesh>
 
-      {/* orbital halo behind the figure */}
-      <group ref={halo} position={[0, headY, -160]} rotation={[0.58, -0.12, 0.1]}>
+      {/* ember-glow orbital halo behind the figure */}
+      <group ref={halo} position={[0, headY, -160]} rotation={[0.52, -0.1, 0.08]}>
         <mesh>
-          <ringGeometry args={[ringR - 1.7, ringR, 128]} />
+          <planeGeometry args={[haloPlane, haloPlane]} />
           <meshBasicMaterial
-            color={BRAND}
+            map={haloTexture}
             transparent
-            opacity={0.9}
+            opacity={0.98}
             depthWrite={false}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-        <mesh rotation={[0, 0, 0.8]}>
-          <ringGeometry args={[ringR * 0.72 - 1.1, ringR * 0.72, 128, 1, 0, Math.PI * 0.34]} />
-          <meshBasicMaterial
-            color="#0d0e11"
-            transparent
-            opacity={0.32}
-            depthWrite={false}
-            side={THREE.DoubleSide}
+            toneMapped={false}
           />
         </mesh>
         <group ref={dots}>
-          <mesh position={[ringR, 0, 2]}>
-            <circleGeometry args={[5.4, 24]} />
-            <meshBasicMaterial color={BRAND} depthWrite={false} />
+          {/* ember marker + halo riding the main arc */}
+          <mesh position={[ringR * Math.cos(0.32), ringR * Math.sin(0.32), 1.5]}>
+            <circleGeometry args={[19, 24]} />
+            <meshBasicMaterial
+              map={emberTexture}
+              transparent
+              depthWrite={false}
+              toneMapped={false}
+            />
           </mesh>
-          <mesh position={[0, -ringR, 2]}>
-            <circleGeometry args={[3.4, 24]} />
+          <mesh position={[ringR * Math.cos(0.32), ringR * Math.sin(0.32), 2]}>
+            <circleGeometry args={[5.2, 24]} />
+            <meshBasicMaterial color={BRAND} depthWrite={false} toneMapped={false} />
+          </mesh>
+          {/* ink satellite on the dotted inner orbit */}
+          <mesh
+            position={[
+              Math.cos(2.92) * ringR * 0.82,
+              Math.sin(2.92) * ringR * 0.82,
+              2,
+            ]}
+          >
+            <circleGeometry args={[3.1, 24]} />
             <meshBasicMaterial color="#0d0e11" depthWrite={false} />
           </mesh>
-          <mesh position={[-ringR * 0.72, ringR * 0.69, 2]}>
-            <circleGeometry args={[2.4, 20]} />
-            <meshBasicMaterial color={BRAND} depthWrite={false} />
+          {/* brand pixel-diamond on the outer orbit */}
+          <mesh
+            position={[
+              Math.cos(-0.62) * ringR * 1.08,
+              Math.sin(-0.62) * ringR * 1.08,
+              2,
+            ]}
+            rotation={[0, 0, Math.PI / 4]}
+          >
+            <planeGeometry args={[6.4, 6.4]} />
+            <meshBasicMaterial color={BRAND} depthWrite={false} toneMapped={false} />
           </mesh>
         </group>
       </group>
