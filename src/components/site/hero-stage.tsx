@@ -25,6 +25,93 @@ function configureTexture(source: THREE.Texture) {
   return texture;
 }
 
+/** Mask layer is sampled raw inside the dissolve shader (no sRGB decode) so the
+ *  shader's direct output matches the colour pipeline of the face plane. */
+function configureRawTexture(source: THREE.Texture) {
+  const texture = source.clone();
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+const MASK_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+// Pixel-dissolve: the mask breaks into square cells that shrink, drift upward
+// and burn vermilion at their edges before vanishing. At uProgress = 0 the
+// output is the untouched mask texture.
+const MASK_FRAGMENT = /* glsl */ `
+  precision highp float;
+  uniform sampler2D uMap;
+  uniform float uProgress;
+  uniform float uCells;
+  uniform vec3 uAccent;
+  varying vec2 vUv;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  void main() {
+    float p = clamp(uProgress, 0.0, 1.0);
+    vec2 uv = vUv;
+
+    // pixel grid
+    vec2 grid = uv * uCells;
+    vec2 id = floor(grid);
+    vec2 f = fract(grid);
+
+    // per-cell timing: a diagonal sweep plus randomness so pixels pop out organically
+    float rnd = hash21(id);
+    float sweep = clamp((uv.x + (1.0 - uv.y)) * 0.5, 0.0, 1.0); // top-left to bottom-right
+    float order = clamp(mix(sweep, rnd, 0.62), 0.0, 1.0);
+    float win = 0.3;
+    float local = clamp((p * (1.0 + win) - order * 0.98) / win, 0.0, 1.0);
+
+    // block coordinates: shrink toward the cell centre and drift up/outward
+    vec2 rnd2 = vec2(hash21(id + 17.3), hash21(id + 71.9));
+    vec2 centre = (id + 0.5) / uCells;
+    vec4 cellTex = texture2D(uMap, centre);
+    float cellMask = step(0.08, cellTex.a); // only cells that belong to the mask
+    vec2 c = (f - 0.5) / max(1.0 - local * 0.88, 0.05);
+    vec2 drift = (vec2((rnd2.x - 0.5) * 0.12, 0.05 + rnd2.y * 0.09)) * local;
+    vec2 blockUv = centre + c / uCells + drift;
+
+    // crisp at rest, pixel-sampled while the cell dissolves
+    float morph = smoothstep(0.0, 0.22, local);
+    vec2 sampleUv = mix(uv, blockUv, morph);
+    float inBounds =
+      step(0.0, sampleUv.x) * step(sampleUv.x, 1.0) *
+      step(0.0, sampleUv.y) * step(sampleUv.y, 1.0);
+
+    vec4 tex = texture2D(uMap, clamp(sampleUv, 0.0, 1.0));
+
+    float fade = 1.0 - smoothstep(0.62, 1.0, local);
+    float alpha = tex.a * fade * inBounds;
+
+    // burning vermilion fringe on cells about to disappear
+    float fringe = smoothstep(0.0, 0.3, local) * (1.0 - smoothstep(0.48, 0.92, local));
+    vec3 col = mix(tex.rgb, uAccent, fringe * 0.92);
+    col += uAccent * fringe * 0.22 * tex.a;
+
+    // a few mask cells linger as solid accent embers while they fade
+    float ember = cellMask * step(0.66, rnd2.x) * smoothstep(0.28, 0.56, local) * (1.0 - smoothstep(0.72, 0.98, local));
+    col = mix(col, uAccent, ember);
+    alpha = max(alpha, ember * 0.95 * inBounds * fade);
+
+    if (alpha < 0.004) discard;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
 function makeShadowTexture() {
   const size = 256;
   const canvas = document.createElement("canvas");
@@ -58,7 +145,7 @@ function CharacterRig({
   const halo = useRef<THREE.Group>(null);
   const dots = useRef<THREE.Group>(null);
   const maskGroup = useRef<THREE.Group>(null);
-  const maskMaterial = useRef<THREE.MeshBasicMaterial>(null);
+  const maskMaterial = useRef<THREE.ShaderMaterial>(null);
   const lift = useRef(0);
   const revealRef = useRef(revealed);
   const started = useRef(false);
@@ -72,9 +159,20 @@ function CharacterRig({
     "/character/hero-mask-layer.webp",
   ]);
   const faceTexture = useMemo(() => configureTexture(faceSource), [faceSource]);
-  const maskTexture = useMemo(() => configureTexture(maskSource), [maskSource]);
+  const maskTexture = useMemo(() => configureRawTexture(maskSource), [maskSource]);
   useEffect(() => () => faceTexture.dispose(), [faceTexture]);
   useEffect(() => () => maskTexture.dispose(), [maskTexture]);
+
+  const maskUniforms = useMemo(
+    () => ({
+      uMap: { value: maskTexture },
+      uProgress: { value: 0 },
+      // raw sRGB components of #ff4a1c (shader writes display-referred colour)
+      uAccent: { value: new THREE.Vector3(1.0, 0.2902, 0.1098) },
+      uCells: { value: 72 },
+    }),
+    [maskTexture],
+  );
 
   const shadowTex = useMemo(() => makeShadowTexture(), []);
   useEffect(() => () => shadowTex.dispose(), [shadowTex]);
@@ -109,7 +207,7 @@ function CharacterRig({
 
     // Mask lift: 0 = seated on the face, 1 = lifted off and faded.
     const targetLift = revealRef.current ? 1 : 0;
-    lift.current += (targetLift - lift.current) * (1 - Math.pow(0.0035, dt));
+    lift.current += (targetLift - lift.current) * (1 - Math.pow(0.018, dt));
     const l = lift.current;
     const eased = l * l * (3 - 2 * l);
 
@@ -126,16 +224,12 @@ function CharacterRig({
     figure.current.position.x += (targetX - figure.current.position.x) * k;
     figure.current.position.y += (targetY - figure.current.position.y) * k;
 
-    // The mask peels off up and to the right, tilting as it goes.
-    maskGroup.current.position.set(
-      eased * plane * 0.095,
-      eased * plane * 0.215,
-      2 + eased * plane * 0.04,
-    );
-    maskGroup.current.rotation.set(-eased * 0.22, eased * 0.34, -eased * 0.3);
-    const fade = 1 - THREE.MathUtils.smoothstep(eased, 0.28, 0.9);
-    maskMaterial.current.opacity = fade;
-    maskGroup.current.visible = fade > 0.01;
+    // The mask pixel-dissolves in place (MASK_FRAGMENT); the face plane sits
+    // underneath, so every cell that vanishes reveals skin.
+    maskGroup.current.position.set(0, 0, 2);
+    maskGroup.current.rotation.set(0, 0, 0);
+    maskMaterial.current.uniforms.uProgress.value = eased;
+    maskGroup.current.visible = eased < 0.996;
 
     // Halo: scroll expands it and accelerates the orbiting dots.
     halo.current.position.x = -plane * 0.012 - p.x * plane * 0.014 * energy;
@@ -212,13 +306,14 @@ function CharacterRig({
         <group ref={maskGroup} position={[0, 0, 2]}>
           <mesh renderOrder={2}>
             <planeGeometry args={[plane, plane]} />
-            <meshBasicMaterial
+            <shaderMaterial
               ref={maskMaterial}
-              map={maskTexture}
+              uniforms={maskUniforms}
+              vertexShader={MASK_VERTEX}
+              fragmentShader={MASK_FRAGMENT}
               transparent
-              opacity={1}
-              toneMapped={false}
               depthWrite={false}
+              toneMapped={false}
             />
           </mesh>
         </group>

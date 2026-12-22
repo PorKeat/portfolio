@@ -76,11 +76,14 @@ scripts/
    - `hero-character-face.webp` — the same cutout without the mask
    - `hero-mask-layer.webp` — mask-only RGBA at the same 1254×1254 canvas
 3. **Stage.** `src/components/site/hero-stage.tsx` renders the face texture on one plane and the
-   mask layer on a second plane in front, plus the orbital halo, dots and ground shadow. On hover
-   (or tap / click / keyboard toggle) the mask plane peels off up-right with a slight 3D tilt and
-   fades, revealing the face; leaving puts it back. Without WebGL or with reduced motion the static
-   images crossfade by CSS instead. The keyboard/touch/hover control is a real `<button>` hotspot
-   over the head with `aria-pressed`.
+   mask layer on a second plane in front, plus the orbital halo, dots and ground shadow. The mask
+   material is a custom **pixel-dissolve shader** (`MASK_FRAGMENT`): on hover (or tap / click /
+   keyboard toggle) the mask breaks into a 72×72 grid of square cells that shrink, drift upward
+   with a diagonal sweep plus per-cell randomness, burn vermilion at their edges and linger as a
+   few accent embers before vanishing — revealing the face plane underneath. Leaving the figure
+   runs the same shader in reverse, reassembling the mask pixel by pixel. Without WebGL or with
+   reduced motion the static images crossfade by CSS instead. The keyboard/touch/hover control is
+   a real `<button>` hotspot over the head with `aria-pressed`.
 4. **Motion.** `hero.tsx` runs the GSAP intro (nav, SplitText name, meta, CTAs, stage), then one
    scrubbed master `ScrollTrigger` timeline: "SENG"/"PORKEAT", meta rows, stats rail, pill and the
    figure wrapper each leave the viewport at their own speed. The same trigger writes `0..1`
