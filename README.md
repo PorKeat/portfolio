@@ -204,8 +204,11 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
   left and a right-hand **glitch avatar** (portrait under a full crimson-and-obsidian oni mask with
   huge curved horns, burning eyes, carved cheek ridges and a fanged maw). CSS paints two RGB-split channel layers over the image with
   slice bursts, a scanline sweep, HUD chips (`SIGNAL LOST`, `IDENTITY // CORRUPTED`) and a hover
-  glitch surge; reduced motion keeps a static split. Rebuild the optimized portrait with
-  `node design/tools/prepare-oni-avatar.mjs`.
+  glitch surge; reduced motion keeps a static split. The right figure scales with viewport height
+  (488px wide at 1440×900) over orbit rings, corner ticks and a ghost 404; the left adds quick
+  links to sections that do exist and RGB tears on the ghost numeral; a scrolling signal ticker
+  bridges the content to the footer. Compact rules keep the whole page on one screen at 1280×720
+  and 1024×768. Rebuild the optimized portrait with `node design/tools/prepare-oni-avatar.mjs`.
 - **Icons:** `icon.svg` favicon, 180px `apple-icon.png`, 192/512 manifest icons generated from the
   same vector mark.
 - **Social preview:** `node design/tools/og.mjs` rebuilds `public/og.jpg` using `src/app/icon.svg`
