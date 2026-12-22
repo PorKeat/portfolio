@@ -24,14 +24,17 @@ const stats = [
 const DATA_YEAR = github.fetchedAt.slice(0, 4);
 
 export function Toolbox() {
+  const sectionRef = useRef<HTMLElement>(null);
   const barsRef = useRef<HTMLUListElement>(null);
   const languages = github.totals.languages.slice(0, 7);
 
   useGSAP(
     () => {
+      const section = sectionRef.current;
       const el = barsRef.current;
-      if (!el) return;
+      if (!section || !el) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
       gsap.from(el.querySelectorAll(".lang-bar"), {
         scaleX: 0,
         duration: 1.15,
@@ -39,16 +42,34 @@ export function Toolbox() {
         stagger: 0.08,
         scrollTrigger: { trigger: el, start: "top 82%", once: true },
       });
+
+      // Gentle layered drift as the section passes the viewport.
+      const mm = gsap.matchMedia();
+      const drift = {
+        ease: "none" as const,
+        scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top" as const, scrub: 1 },
+      };
+      mm.add("(min-width: 1024px)", () => {
+        gsap.fromTo(".toolbox-title", { y: 26 }, { y: -30, ...drift });
+        gsap.fromTo(".toolbox-lead", { y: 48 }, { y: -16, ...drift });
+        gsap.fromTo(".toolbox-card", { y: 34 }, { y: -30, ...drift });
+        gsap.fromTo(".toolbox-skills", { y: 58 }, { y: -14, ...drift });
+      });
+      mm.add("(max-width: 1023px)", () => {
+        gsap.fromTo(".toolbox-title", { y: 16 }, { y: -16, ...drift });
+        gsap.fromTo(".toolbox-lead", { y: 26 }, { y: -8, ...drift });
+      });
+      return () => mm.revert();
     },
-    { scope: barsRef },
+    { scope: sectionRef },
   );
 
   return (
-    <section id="toolbox" className="section-pad relative bg-paper">
+    <section id="toolbox" ref={sectionRef} className="section-pad relative bg-paper">
       <div className="frame">
         <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 className="display-face text-[clamp(46px,6.4vw,96px)] lg:col-span-6">Toolbox</h2>
-          <p className="max-w-[48ch] text-[16px] leading-[1.65] text-ink/75 lg:col-span-6 lg:justify-self-end lg:pb-2">
+          <h2 className="toolbox-title display-face text-[clamp(46px,6.4vw,96px)] lg:col-span-6">Toolbox</h2>
+          <p className="toolbox-lead max-w-[48ch] text-[16px] leading-[1.65] text-ink/75 lg:col-span-6 lg:justify-self-end lg:pb-2">
             The tools I reach for to design, ship and keep software running — from the first
             commit to the 3 a.m. page.
           </p>
@@ -57,7 +78,7 @@ export function Toolbox() {
         <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:gap-14">
           {/* Real GitHub language split */}
           <Reveal className="lg:col-span-5" y={34}>
-            <div className="rounded-3xl bg-paper-deep p-6 sm:p-8">
+            <div className="toolbox-card rounded-3xl bg-paper-deep p-6 sm:p-8">
               <h3 className="text-[19px] font-semibold tracking-[-0.01em]">Where the code lives</h3>
               <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-ink">
                 Share of bytes by language across {github.totals.repos} public repositories,
@@ -86,7 +107,7 @@ export function Toolbox() {
           </Reveal>
 
           {/* Skill groups */}
-          <Reveal className="grid content-between gap-x-12 gap-y-10 sm:grid-cols-2 lg:col-span-7" stagger={0.09}>
+          <Reveal className="toolbox-skills grid content-between gap-x-12 gap-y-10 sm:grid-cols-2 lg:col-span-7" stagger={0.09}>
             {skillGroups.map((group) => (
               <div key={group.title}>
                 <h3 className="flex items-center gap-2.5 text-[18px] font-semibold tracking-[-0.01em]">

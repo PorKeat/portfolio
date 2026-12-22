@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowUpRight, ExternalLink, Star } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,7 +21,7 @@ import { site } from "@/data/site";
 import { GitHubIcon } from "./icons";
 import { Reveal } from "./reveal";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type Filter = "all" | ProjectCategory;
 
@@ -41,8 +42,30 @@ function ProjectCard({
 }) {
   const stats = repoStats(project.repoName.split("/")[1] ?? project.slug);
   const reversed = index % 2 === 1;
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // Layered scroll parallax: the screenshot drifts inside its browser frame.
+  useGSAP(
+    () => {
+      const shot = cardRef.current?.querySelector<HTMLElement>(".project-shot");
+      const frame = cardRef.current?.querySelector<HTMLElement>(".browser-frame");
+      if (!shot || !frame) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.fromTo(
+        shot,
+        { yPercent: -3.6 },
+        {
+          yPercent: 3.6,
+          ease: "none",
+          scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: 1 },
+        },
+      );
+    },
+    { scope: cardRef },
+  );
 
   return (
+    <div ref={cardRef}>
     <SpotlightCard
       theme="dark"
       spotlightColor={project.accent}
@@ -79,13 +102,15 @@ function ProjectCard({
                 </span>
               </div>
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0b0c10]">
-                <Image
-                  src={project.image}
-                  alt={project.imageAlt}
-                  fill
-                  sizes="(min-width: 1024px) 56vw, 92vw"
-                  className="object-cover object-top transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                />
+                <div className="project-shot absolute inset-0">
+                  <Image
+                    src={project.image}
+                    alt={project.imageAlt}
+                    fill
+                    sizes="(min-width: 1024px) 56vw, 92vw"
+                    className="scale-[1.09] object-cover object-top transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.125]"
+                  />
+                </div>
                 <span
                   className="pointer-events-none absolute inset-0 bg-[#05060a]/0 transition-colors duration-500 group-hover:bg-[#05060a]/20"
                   aria-hidden="true"
@@ -182,12 +207,32 @@ function ProjectCard({
         </div>
       </article>
     </SpotlightCard>
+    </div>
   );
 }
 
 export function Work() {
   const [filter, setFilter] = useState<Filter>("all");
   const [active, setActive] = useState<Project | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Opposing drift on the section heading vs. the intro column.
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const trigger = section.querySelector(".work-head");
+      if (!trigger) return;
+      const pass = {
+        ease: "none" as const,
+        scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: 1 },
+      };
+      gsap.fromTo(".work-title", { y: 36 }, { y: -36, ...pass });
+      gsap.fromTo(".work-lead", { y: 64 }, { y: -18, ...pass });
+    },
+    { scope: sectionRef },
+  );
 
   const filtered = useMemo(
     () => (filter === "all" ? projects : projects.filter((p) => p.category === filter)),
@@ -200,15 +245,15 @@ export function Work() {
   }, [filter]);
 
   return (
-    <section id="work" className="field-ink section-pad relative">
+    <section id="work" ref={sectionRef} className="field-ink section-pad relative">
       <div className="frame">
-        <Reveal className="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <Reveal className="work-head grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <h2 className="display-face text-[clamp(50px,7vw,108px)] text-paper">
+            <h2 className="work-title display-face text-[clamp(50px,7vw,108px)] text-paper">
               Selected work
             </h2>
           </div>
-          <div className="lg:col-span-5 lg:pb-2">
+          <div className="work-lead lg:col-span-5 lg:pb-2">
             <p className="max-w-[46ch] text-[16px] leading-[1.65] text-paper/70">
               Six builds from 2026 — desktop platforms, CI engines and products, each designed,
               engineered and shipped end to end.

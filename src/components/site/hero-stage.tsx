@@ -1,6 +1,14 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,6 +16,14 @@ import * as THREE from "three";
 type PointerState = { x: number; y: number };
 
 const BRAND = "#ff4a1c";
+
+function configureTexture(source: THREE.Texture) {
+  const texture = source.clone();
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 function makeShadowTexture() {
   const size = 256;
@@ -26,32 +42,39 @@ function makeShadowTexture() {
   return tex;
 }
 
-function configureTexture(source: THREE.Texture) {
-  const texture = source.clone();
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  texture.needsUpdate = true;
-  return texture;
-}
-
 function CharacterRig({
   pointerRef,
-  reduce,
+  scrollRef,
+  revealed,
   onReady,
 }: {
   pointerRef: RefObject<PointerState>;
-  reduce: boolean;
+  scrollRef: RefObject<number>;
+  revealed: boolean;
   onReady: () => void;
 }) {
   const { viewport } = useThree();
   const figure = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Group>(null);
   const dots = useRef<THREE.Group>(null);
+  const maskGroup = useRef<THREE.Group>(null);
+  const maskMaterial = useRef<THREE.MeshBasicMaterial>(null);
+  const lift = useRef(0);
+  const revealRef = useRef(revealed);
   const started = useRef(false);
 
-  const loadedTexture = useTexture("/character/hero-character.webp");
-  const texture = useMemo(() => configureTexture(loadedTexture), [loadedTexture]);
-  useEffect(() => () => texture.dispose(), [texture]);
+  useEffect(() => {
+    revealRef.current = revealed;
+  }, [revealed]);
+
+  const [faceSource, maskSource] = useTexture([
+    "/character/hero-character-face.webp",
+    "/character/hero-mask-layer.webp",
+  ]);
+  const faceTexture = useMemo(() => configureTexture(faceSource), [faceSource]);
+  const maskTexture = useMemo(() => configureTexture(maskSource), [maskSource]);
+  useEffect(() => () => faceTexture.dispose(), [faceTexture]);
+  useEffect(() => () => maskTexture.dispose(), [maskTexture]);
 
   const shadowTex = useMemo(() => makeShadowTexture(), []);
   useEffect(() => () => shadowTex.dispose(), [shadowTex]);
@@ -69,14 +92,32 @@ function CharacterRig({
   }, [onReady]);
 
   useFrame((state, delta) => {
-    if (reduce || !figure.current || !halo.current || !dots.current) return;
+    if (
+      !figure.current ||
+      !halo.current ||
+      !dots.current ||
+      !maskGroup.current ||
+      !maskMaterial.current
+    ) {
+      return;
+    }
     const t = state.clock.elapsedTime;
     const dt = Math.min(delta, 0.05);
     const p = pointerRef.current ?? { x: 0, y: 0 };
+    const scroll = THREE.MathUtils.clamp(scrollRef.current ?? 0, 0, 1);
     const k = 1 - Math.pow(0.002, dt);
 
-    const targetRY = p.x * 0.24 + Math.sin(t * 0.42) * 0.028;
-    const targetRX = -p.y * 0.085 + Math.sin(t * 0.58) * 0.012;
+    // Mask lift: 0 = seated on the face, 1 = lifted off and faded.
+    const targetLift = revealRef.current ? 1 : 0;
+    lift.current += (targetLift - lift.current) * (1 - Math.pow(0.0035, dt));
+    const l = lift.current;
+    const eased = l * l * (3 - 2 * l);
+
+    // Figure: pointer tilt + idle float + reveal energy + scroll lean.
+    const energy = 1 + eased * 0.5;
+    const targetRY = p.x * 0.24 * energy + Math.sin(t * 0.42) * 0.028 + scroll * 0.16;
+    const targetRX =
+      -p.y * 0.085 * energy + Math.sin(t * 0.58) * 0.012 + scroll * 0.07 - eased * 0.035;
     figure.current.rotation.y += (targetRY - figure.current.rotation.y) * k;
     figure.current.rotation.x += (targetRX - figure.current.rotation.x) * k;
 
@@ -85,16 +126,35 @@ function CharacterRig({
     figure.current.position.x += (targetX - figure.current.position.x) * k;
     figure.current.position.y += (targetY - figure.current.position.y) * k;
 
-    // Orbit ring drifts gently in the opposite direction for depth.
-    halo.current.position.x = -plane * 0.012 - p.x * plane * 0.014;
-    halo.current.position.y = headY + Math.sin(t * 0.8 + 1.2) * plane * 0.004 + p.y * plane * 0.01;
-    dots.current.rotation.z = t * 0.22;
+    // The mask peels off up and to the right, tilting as it goes.
+    maskGroup.current.position.set(
+      eased * plane * 0.095,
+      eased * plane * 0.215,
+      2 + eased * plane * 0.04,
+    );
+    maskGroup.current.rotation.set(-eased * 0.22, eased * 0.34, -eased * 0.3);
+    const fade = 1 - THREE.MathUtils.smoothstep(eased, 0.28, 0.9);
+    maskMaterial.current.opacity = fade;
+    maskGroup.current.visible = fade > 0.01;
+
+    // Halo: scroll expands it and accelerates the orbiting dots.
+    halo.current.position.x = -plane * 0.012 - p.x * plane * 0.014 * energy;
+    halo.current.position.y =
+      headY +
+      Math.sin(t * 0.8 + 1.2) * plane * 0.004 +
+      p.y * plane * 0.01 +
+      scroll * plane * 0.04;
+    halo.current.scale.setScalar(1 + scroll * 0.55 + eased * 0.05);
+    dots.current.rotation.z = t * (0.22 + eased * 0.4) + scroll * 3.4;
   });
 
   return (
     <group>
       {/* ground shadow */}
-      <mesh position={[0, -viewport.height / 2 + plane * 0.03, -260]} scale={[plane * 0.66, plane * 0.062, 1]}>
+      <mesh
+        position={[0, -viewport.height / 2 + plane * 0.03, -260]}
+        scale={[plane * 0.66, plane * 0.062, 1]}
+      >
         <planeGeometry />
         <meshBasicMaterial map={shadowTex} transparent depthWrite={false} />
       </mesh>
@@ -103,11 +163,23 @@ function CharacterRig({
       <group ref={halo} position={[0, headY, -160]} rotation={[0.58, -0.12, 0.1]}>
         <mesh>
           <ringGeometry args={[ringR - 1.7, ringR, 128]} />
-          <meshBasicMaterial color={BRAND} transparent opacity={0.9} depthWrite={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial
+            color={BRAND}
+            transparent
+            opacity={0.9}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
         </mesh>
         <mesh rotation={[0, 0, 0.8]}>
           <ringGeometry args={[ringR * 0.72 - 1.1, ringR * 0.72, 128, 1, 0, Math.PI * 0.34]} />
-          <meshBasicMaterial color="#0d0e11" transparent opacity={0.32} depthWrite={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial
+            color="#0d0e11"
+            transparent
+            opacity={0.32}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
         </mesh>
         <group ref={dots}>
           <mesh position={[ringR, 0, 2]}>
@@ -125,12 +197,31 @@ function CharacterRig({
         </group>
       </group>
 
-      {/* the masked character */}
+      {/* the character: face layer underneath, mask layer in front */}
       <group ref={figure} position={[0, baseY, 0]}>
-        <mesh>
+        <mesh renderOrder={1}>
           <planeGeometry args={[plane, plane]} />
-          <meshBasicMaterial map={texture} transparent alphaTest={0.01} toneMapped={false} depthWrite={false} />
+          <meshBasicMaterial
+            map={faceTexture}
+            transparent
+            alphaTest={0.01}
+            toneMapped={false}
+            depthWrite={false}
+          />
         </mesh>
+        <group ref={maskGroup} position={[0, 0, 2]}>
+          <mesh renderOrder={2}>
+            <planeGeometry args={[plane, plane]} />
+            <meshBasicMaterial
+              ref={maskMaterial}
+              map={maskTexture}
+              transparent
+              opacity={1}
+              toneMapped={false}
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
       </group>
     </group>
   );
@@ -147,10 +238,14 @@ function supportsWebGL() {
 
 export default function HeroStage({
   pointerRef,
+  scrollRef,
+  revealed,
   onReady,
   className,
 }: {
   pointerRef: RefObject<PointerState>;
+  scrollRef: RefObject<number>;
+  revealed: boolean;
   onReady?: () => void;
   className?: string;
 }) {
@@ -182,7 +277,12 @@ export default function HeroStage({
         style={{ touchAction: "pan-y" }}
       >
         <Suspense fallback={null}>
-          <CharacterRig pointerRef={pointerRef} reduce={reduce} onReady={handleReady} />
+          <CharacterRig
+            pointerRef={pointerRef}
+            scrollRef={scrollRef}
+            revealed={revealed}
+            onReady={handleReady}
+          />
         </Suspense>
       </Canvas>
     </div>

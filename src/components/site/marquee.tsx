@@ -1,15 +1,19 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { marqueeItems } from "@/data/site";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(ScrollTrigger);
 
 function Star() {
   return (
-    <svg viewBox="0 0 24 24" className="mx-6 size-[18px] shrink-0 text-brand md:mx-8 md:size-[22px]" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      className="mx-6 size-[18px] shrink-0 text-brand md:mx-8 md:size-[22px]"
+      aria-hidden="true"
+    >
       <path
         d="M12 0c.7 6.4 5.6 11.3 12 12-6.4.7-11.3 5.6-12 12-.7-6.4-5.6-11.3-12-12C6.4 11.3 11.3 6.4 12 0Z"
         fill="currentColor"
@@ -18,30 +22,56 @@ function Star() {
   );
 }
 
-/** Infinite editorial ticker between the hero and the about section. */
+/**
+ * Infinite editorial ticker between the hero and the about section.
+ * Scroll velocity momentarily accelerates the loop so fast scrolling carries
+ * the eye across the seam; it eases back to its cruising speed on its own.
+ */
 export function Marquee() {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const inner = wrapRef.current?.querySelector<HTMLElement>(".marquee-track");
-      if (!inner) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const track = trackRef.current;
+    if (!wrap || !track) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      const tween = gsap.to(inner, {
-        xPercent: -50,
-        ease: "none",
-        duration: 42,
-        repeat: -1,
+    let tick: (() => void) | null = null;
+
+    const ctx = gsap.context(() => {
+      const tween = gsap.to(track, { xPercent: -50, ease: "none", duration: 44, repeat: -1 });
+      const boost = { value: 0, target: 0 };
+
+      ScrollTrigger.create({
+        trigger: wrap,
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate: (self) => {
+          boost.target = gsap.utils.clamp(0, 5, Math.abs(self.getVelocity()) / 900);
+        },
       });
-      return () => tween.kill();
-    },
-    { scope: wrapRef },
-  );
+
+      tick = () => {
+        boost.target *= 0.9;
+        boost.value += (boost.target - boost.value) * 0.09;
+        tween.timeScale(1 + boost.value);
+      };
+      gsap.ticker.add(tick);
+    }, wrap);
+
+    return () => {
+      if (tick) gsap.ticker.remove(tick);
+      ctx.revert();
+    };
+  }, []);
 
   return (
-    <div className="field-ink relative overflow-hidden border-y border-ink py-5 md:py-6" ref={wrapRef}>
-      <div className="marquee-track flex w-max items-center">
+    <div
+      ref={wrapRef}
+      className="field-ink relative overflow-hidden border-y border-ink py-5 md:py-6"
+    >
+      <div ref={trackRef} className="marquee-track flex w-max items-center">
         {[0, 1].map((copy) => (
           <ul
             key={copy}

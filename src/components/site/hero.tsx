@@ -12,6 +12,7 @@ import {
   BriefcaseBusiness,
   GraduationCap,
   MapPin,
+  MousePointer2,
 } from "lucide-react";
 import CountUp from "@/components/reactbits/CountUp";
 import GlareHover from "@/components/reactbits/GlareHover";
@@ -40,10 +41,17 @@ const metaRows = [
   { icon: GraduationCap, text: "MIS at SETEC Institute · Software Expert Training at ISTAD" },
 ];
 
+const HERO_ALT =
+  "Illustrated portrait of Seng Porkeat in a black suit and white shirt, wearing a matte-black angular half-face mask with glowing vermilion chevrons.";
+
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const pointerRef = useRef<PointerState>({ x: 0, y: 0 });
+  const scrollRef = useRef(0);
   const [posterVisible, setPosterVisible] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const revealed = hovered || locked;
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -75,20 +83,65 @@ export function Hero() {
         .from(".hero-rail", { x: 20, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.85)
         .from(".hero-pill", { y: 18, autoAlpha: 0, duration: 0.7 }, 1.15);
 
-      // Scroll parallax: the figure lingers while the copy leaves first.
-      gsap.to(".hero-stage-parallax", {
-        yPercent: -7,
-        ease: "none",
-        scrollTrigger: { trigger: section, start: "top top", end: "bottom top", scrub: true },
+      // One scrubbed master timeline per breakpoint: every layer leaves the hero
+      // at its own speed while the canvas reads the same progress for the 3D
+      // halo/figure parallax (scrollRef).
+      const mm = gsap.matchMedia();
+
+      const makeScrollTrigger = () => ({
+        trigger: section,
+        start: "top top",
+        end: "bottom top",
+        scrub: 1.15,
+        onUpdate: (self: ScrollTrigger) => {
+          scrollRef.current = self.progress;
+        },
       });
-      gsap.to(".hero-copy", {
-        yPercent: -6,
-        ease: "none",
-        scrollTrigger: { trigger: section, start: "top top", end: "bottom top", scrub: true },
+
+      mm.add("(min-width: 1280px)", () => {
+        const scrollTl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: makeScrollTrigger() });
+        scrollTl
+          .to(".hero-line-1", { yPercent: -16, xPercent: -2, autoAlpha: 0 }, 0)
+          .to(".hero-line-2", { yPercent: -30, xPercent: 3.5, autoAlpha: 0 }, 0)
+          .to(".hero-fade", { y: -88, autoAlpha: 0, stagger: 0.03 }, 0)
+          .to(".hero-rail", { y: -150, autoAlpha: 0, stagger: 0.035 }, 0)
+          .to(".hero-pill", { y: 26, autoAlpha: 0 }, 0)
+          .to(".hero-stage-parallax", { yPercent: -10.5 }, 0)
+          .to(".hero-stage", { scale: 0.94 }, 0);
+        return () => {
+          scrollRef.current = 0;
+        };
       });
+
+      mm.add("(max-width: 1279px)", () => {
+        const scrollTl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: makeScrollTrigger() });
+        scrollTl
+          .to(".hero-line-1", { yPercent: -10, xPercent: -1.5, autoAlpha: 0 }, 0)
+          .to(".hero-line-2", { yPercent: -18, xPercent: 2, autoAlpha: 0 }, 0)
+          .to(".hero-fade", { y: -52, autoAlpha: 0, stagger: 0.02 }, 0)
+          .to(".hero-stage-parallax", { yPercent: -6 }, 0)
+          .to(".hero-stage", { scale: 0.96 }, 0);
+        return () => {
+          scrollRef.current = 0;
+        };
+      });
+
+      return () => {
+        mm.revert();
+        scrollRef.current = 0;
+      };
     },
     { scope: sectionRef },
   );
+
+  const desktopHint = revealed
+    ? locked
+      ? "Click the figure again to put the mask back on."
+      : "Click the figure to keep the face unmasked."
+    : "Hover the mask — the face is underneath.";
+  const touchHint = revealed
+    ? "Tap the figure again to put the mask back on."
+    : "Tap the mask to reveal the face.";
 
   return (
     <section
@@ -99,16 +152,16 @@ export function Hero() {
     >
       <Nav />
 
-      <div className="frame relative flex min-h-[100svh] flex-col pb-8 lg:pb-10">
+      <div className="frame relative flex min-h-[100svh] flex-col pb-8 xl:pb-10">
         {/* ── Copy column ───────────────────────────────────────────── */}
-        <div className="hero-copy relative z-20 pt-[104px] lg:pt-[clamp(116px,15vh,150px)] lg:max-w-[64%]">
+        <div className="hero-copy relative z-20 pt-[104px] xl:max-w-[42%] xl:pt-[clamp(92px,12.5vh,136px)]">
           <h1
             id="hero-title"
             className="display-face text-ink"
-            style={{ fontSize: "clamp(4.6rem, 11.35vw, 10.9rem)" }}
+            style={{ fontSize: "clamp(4.6rem, min(11.35vw, 17.6vh), 10.9rem)" }}
             aria-label="Seng Porkeat"
           >
-            <span className="block">
+            <span className="hero-line-1 block">
               <SplitText
                 text="SENG"
                 tag="span"
@@ -121,7 +174,7 @@ export function Hero() {
                 textAlign="left"
               />
             </span>
-            <span className="block">
+            <span className="hero-line-2 block">
               <SplitText
                 text="PORKEAT"
                 tag="span"
@@ -136,7 +189,7 @@ export function Hero() {
             </span>
           </h1>
 
-          <div className="hero-fade mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] font-medium text-ink/80 lg:mt-7">
+          <div className="hero-fade mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] font-medium text-ink/80 xl:mt-5">
             <span className="text-ink">DevOps &amp; Cloud Engineer</span>
             <span className="hidden h-4 w-px bg-ink/20 sm:inline-block" />
             <span className="hidden sm:inline">Phnom Penh, Cambodia</span>
@@ -158,11 +211,11 @@ export function Hero() {
             ))}
           </ul>
 
-          <p className="hero-fade mt-6 max-w-[46ch] text-[17px] leading-[1.6] text-ink/85 lg:text-[18px]">
+          <p className="hero-fade mt-6 max-w-[44ch] text-[17px] leading-[1.6] text-ink/85 xl:mt-5 xl:text-[18px]">
             {heroIntro}
           </p>
 
-          <div className="hero-fade mt-7 flex flex-wrap items-center gap-3">
+          <div className="hero-fade mt-7 flex flex-wrap items-center gap-3 xl:mt-6">
             <GlareHover
               width="auto"
               height="auto"
@@ -200,27 +253,65 @@ export function Hero() {
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
           </div>
+
+          <p className="hero-fade mt-5 flex items-start gap-2 text-[13.5px] leading-relaxed text-muted-ink xl:mt-4">
+            <MousePointer2 className="mt-[3px] size-3.5 shrink-0 text-brand-deep" aria-hidden="true" />
+            <span>
+              <span className="hidden xl:inline">{desktopHint}</span>
+              <span className="xl:hidden">{touchHint}</span>
+            </span>
+          </p>
         </div>
 
         {/* ── Character stage: in-flow on small screens, absolute in hero on desktop ── */}
-        <div className="hero-stage-parallax pointer-events-none relative z-10 order-2 mx-auto mt-6 h-[min(106vw,470px)] w-full max-w-[540px] lg:absolute lg:inset-y-auto lg:bottom-0 lg:left-[30%] lg:right-[6%] lg:top-[64px] lg:order-none lg:mt-0 lg:h-auto lg:w-auto lg:max-w-none">
+        <div className="hero-stage-parallax pointer-events-none relative z-10 order-2 mx-auto mt-6 h-[min(106vw,470px)] w-full max-w-[540px] xl:absolute xl:inset-y-auto xl:bottom-0 xl:left-[30%] xl:right-[6%] xl:top-[64px] xl:order-none xl:mt-0 xl:h-auto xl:w-auto xl:max-w-none">
           <div className="hero-stage relative h-full w-full">
-            <Image
-              src="/character/hero-character.webp"
-              alt="Illustrated portrait of Seng Porkeat in a black suit and white shirt, wearing a matte-black angular half-face mask with glowing vermilion chevrons."
-              fill
-              priority
-              sizes="(min-width: 1024px) 60vw, 90vw"
-              draggable={false}
-              className={`select-none object-contain object-bottom transition-opacity duration-300 ${
-                posterVisible ? "opacity-100" : "opacity-0"
-              }`}
-            />
-            <HeroStage
-              pointerRef={pointerRef as RefObject<PointerState>}
-              onReady={handleStageReady}
-              className="absolute inset-0"
-            />
+            <div className="hero-figure group/fig absolute inset-0" data-revealed={revealed}>
+              {posterVisible && (
+                <>
+                  <Image
+                    src="/character/hero-character.webp"
+                    alt={HERO_ALT}
+                    fill
+                    priority
+                    sizes="(min-width: 1280px) 60vw, (min-width: 640px) 540px, 90vw"
+                    draggable={false}
+                    className="pointer-events-none select-none object-contain object-bottom transition-opacity duration-500 ease-out group-hover/fig:opacity-0 group-data-[revealed=true]/fig:opacity-0 motion-reduce:transition-none"
+                  />
+                  <Image
+                    src="/character/hero-character-face.webp"
+                    alt=""
+                    aria-hidden="true"
+                    fill
+                    priority
+                    sizes="(min-width: 1280px) 60vw, (min-width: 640px) 540px, 90vw"
+                    draggable={false}
+                    className="pointer-events-none select-none object-contain object-bottom opacity-0 transition-opacity duration-500 ease-out group-hover/fig:opacity-100 group-data-[revealed=true]/fig:opacity-100 motion-reduce:transition-none"
+                  />
+                </>
+              )}
+              <HeroStage
+                pointerRef={pointerRef as RefObject<PointerState>}
+                scrollRef={scrollRef}
+                revealed={revealed}
+                onReady={handleStageReady}
+                className="absolute inset-0"
+              />
+              {/* Hover / tap / keyboard target covering the head & mask */}
+              <button
+                type="button"
+                className="mask-hotspot pointer-events-auto absolute left-1/2 top-[6%] z-20 h-[64%] w-[66%] -translate-x-1/2 cursor-pointer rounded-[48%] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:w-[58%] xl:top-[2%] xl:h-[68%] xl:w-[56%]"
+                aria-pressed={revealed}
+                aria-label={revealed ? "Put the mask back on" : "Reveal the face under the mask"}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setHovered(true);
+                }}
+                onPointerLeave={(event) => {
+                  if (event.pointerType === "mouse") setHovered(false);
+                }}
+                onClick={() => setLocked((value) => !value)}
+              />
+            </div>
           </div>
         </div>
 
@@ -241,7 +332,7 @@ export function Hero() {
             href={site.github}
             target="_blank"
             rel="noreferrer"
-            className="pointer-events-auto inline-flex items-center gap-1 pb-1 text-[13.5px] font-medium text-ink/75 transition-colors hover:text-brand"
+            className="pointer-events-auto inline-flex items-center gap-1 pb-1 text-[13.5px] font-medium text-ink/75 transition-colors hover:text-brand-deep"
           >
             GitHub
             <ArrowUpRight className="size-3.5" />
@@ -249,7 +340,7 @@ export function Hero() {
         </div>
 
         {/* ── Desktop stats rail (top right) ─────────────────────────── */}
-        <aside className="absolute right-[clamp(20px,4.4vw,64px)] top-[clamp(122px,16vh,158px)] z-20 hidden w-[190px] flex-col items-end text-right xl:flex">
+        <aside className="absolute right-[clamp(20px,4.4vw,64px)] top-[clamp(112px,15vh,150px)] z-20 hidden w-[190px] flex-col items-end text-right xl:flex">
           {stats.map((stat) => (
             <div key={stat.label} className="hero-rail mb-7">
               <span className="block font-display text-[44px] leading-[0.9] text-ink">
@@ -262,7 +353,7 @@ export function Hero() {
             href={site.github}
             target="_blank"
             rel="noreferrer"
-            className="hero-rail pointer-events-auto group inline-flex items-center gap-1.5 border-b border-ink/25 pb-1 text-[14.5px] font-medium text-ink transition-colors hover:border-brand hover:text-brand"
+            className="hero-rail group pointer-events-auto inline-flex items-center gap-1.5 border-b border-ink/25 pb-1 text-[14.5px] font-medium text-ink transition-colors hover:border-brand hover:text-brand-deep"
           >
             github.com/PorKeat
             <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -281,7 +372,7 @@ export function Hero() {
             event.preventDefault();
             scrollToHash("#contact");
           }}
-          className="hero-pill absolute bottom-7 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-3 rounded-full border border-ink/10 bg-paper py-2.5 pl-4 pr-5 text-[14px] shadow-[0_18px_40px_-22px_rgba(13,14,17,0.55)] transition-colors hover:border-ink/30 lg:inline-flex"
+          className="hero-pill absolute bottom-7 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-3 rounded-full border border-ink/10 bg-paper py-2.5 pl-4 pr-5 text-[14px] shadow-[0_18px_40px_-22px_rgba(13,14,17,0.55)] transition-colors hover:border-ink/30 xl:inline-flex"
         >
           <span className="relative flex size-2">
             <span className="brand-ring absolute inline-flex size-full rounded-full bg-emerald-500" />

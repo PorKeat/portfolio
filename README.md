@@ -12,7 +12,7 @@ covers; the work section is driven by real repositories from GitHub.
 | Styling | Tailwind CSS v4, shadcn/ui (Radix primitives) |
 | Motion | GSAP + ScrollTrigger + SplitText, Lenis smooth scroll |
 | Components | React Bits (SplitText, SpotlightCard, GlareHover, CountUp, ScrollReveal, ShinyText, ClickSpark) copied into `src/components/reactbits` |
-| 3D hero | Three.js via `@react-three/fiber` + `@react-three/drei` (orthographic stage, orbital halo, pointer tilt, scroll parallax) |
+| 3D hero | Three.js via `@react-three/fiber` + `@react-three/drei` (orthographic stage with separate face + mask layers, orbital halo, pointer tilt, scroll-driven parallax) |
 | Data | GitHub GraphQL/REST through the `gh` CLI → `src/data/github.generated.json` |
 | Fonts | Anton (display), Geist (text), JetBrains Mono (terminal/code) |
 
@@ -48,14 +48,16 @@ src/
   data/                projects.ts, site.ts, github.generated.json
   lib/                 utils (cn), scroll helpers
 public/
-  character/           hero-character.webp (masked cutout, transparent)
+  character/           hero-character.webp (masked, poster/fallback), hero-character-face.webp
+                       (unmasked face), hero-mask-layer.webp (mask-only RGBA layer)
   projects/            project media (webp, 1440×900)
   og.jpg               social preview
 design/                source assets & reproducible tools (not shipped)
   refs/                original portrait
   mask/mask.svg        vector half-face mask (obsidian shell, vermilion emissives)
   covers/              Inko & LynxCI editorial covers (SVG → webp)
-  tools/               cutout.swift (Vision subject lift), compose.mjs, clean-cutout2.mjs, og.mjs
+  tools/               prepare-character.mjs (rebuilds every hero asset), cutout.swift (Vision
+                       subject lift), compose.mjs, clean-cutout2.mjs, og.mjs
 scripts/
   fetch-github.mjs     gh → src/data/github.generated.json
   shots.mjs, qa.mjs    Playwright visual / interaction QA helpers (dev only)
@@ -69,20 +71,34 @@ scripts/
    strands while keeping dark strands opaque.
 2. **Mask.** `design/mask/mask.svg` is a hand-built vector half-face mask aligned to the illustration:
    faceted obsidian plates, vent slits, vermilion chevrons and a bridge badge. `compose.mjs`
-   composites it over the cutout to produce `public/character/hero-character.webp` (≈112 KB, alpha).
-3. **Stage.** `src/components/site/hero-stage.tsx` renders the cutout on an orthographic R3F canvas
-   with an orbital ring halo, ground shadow, pointer-driven tilt and a gentle idle float. The static
-   `<Image>` poster sits underneath and is the fallback for reduced motion, no WebGL or no JS.
-4. **Motion.** `hero.tsx` runs the GSAP intro (nav, SplitText name, meta, CTAs, stage) and scrub
-   parallax; Lenis is wired into the GSAP ticker in `smooth-scroll.tsx`.
-
-Ruby-red accent note: the brand accent `#ff4a1c` is used for fields/shapes with ink text on top
-(5.7:1), and `--brand-deep` `#c9320b` for accent-coloured text on paper (4.6:1).
+   composites it over the cutout. `node design/tools/prepare-character.mjs` rebuilds everything:
+   - `hero-character.webp` — masked figure (poster / reduced-motion / CSS fallback)
+   - `hero-character-face.webp` — the same cutout without the mask
+   - `hero-mask-layer.webp` — mask-only RGBA at the same 1254×1254 canvas
+3. **Stage.** `src/components/site/hero-stage.tsx` renders the face texture on one plane and the
+   mask layer on a second plane in front, plus the orbital halo, dots and ground shadow. On hover
+   (or tap / click / keyboard toggle) the mask plane peels off up-right with a slight 3D tilt and
+   fades, revealing the face; leaving puts it back. Without WebGL or with reduced motion the static
+   images crossfade by CSS instead. The keyboard/touch/hover control is a real `<button>` hotspot
+   over the head with `aria-pressed`.
+4. **Motion.** `hero.tsx` runs the GSAP intro (nav, SplitText name, meta, CTAs, stage), then one
+   scrubbed master `ScrollTrigger` timeline: "SENG"/"PORKEAT", meta rows, stats rail, pill and the
+   figure wrapper each leave the viewport at their own speed. The same trigger writes `0..1`
+   progress into a ref the canvas reads every frame, so the halo expands/spins and the figure leans
+   in sync with the DOM. `marquee.tsx` accelerates with scroll velocity and eases back.
+5. **Section parallax.** Work cards drift their screenshots inside the browser frame and move the
+   heading against its intro column; Toolbox and Contact use the same opposing-drift pattern
+   (`gsap.matchMedia`, desktop amplitudes only). Everything is transform/opacity only and skipped
+   under `prefers-reduced-motion`.
 
 ## Accessibility & performance notes
 
-- `prefers-reduced-motion`: Lenis, GSAP intros, ScrollTrigger reveals, React Bits animations and the
-  WebGL stage are skipped; the static poster and all content remain.
+- `prefers-reduced-motion`: Lenis, GSAP intros, ScrollTrigger reveals/parallax, React Bits
+  animations and the WebGL stage are skipped; the static poster and all content remain, and the
+  hero mask still toggles on hover/tap via a CSS crossfade.
+- Hover-only interactions have keyboard and touch equivalents: the hero figure is a focusable
+  button (Enter/Space toggles the mask, `aria-pressed` reflects state) and tapping toggles it on
+  touch devices.
 - Keyboard: skip link, visible focus rings, Radix dialogs/sheets/tabs with titles and labels.
 - Hero image is ~112 KB WebP with alpha; project media are 32–41 KB WebP at 1440×900.
 - No contact backend: the form composes a `mailto:` draft; the email can be copied with one click.

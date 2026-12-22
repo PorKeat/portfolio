@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowUpRight, Check, Copy, Mail, MapPin, Send } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +14,8 @@ import { site } from "@/data/site";
 import { GitHubIcon, LinkedInIcon, TelegramIcon } from "./icons";
 import { Reveal } from "./reveal";
 
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 const socials = [
   { label: "GitHub", handle: "@PorKeat", href: site.github, Icon: GitHubIcon },
   { label: "LinkedIn", handle: "Seng Porkeat", href: site.linkedin, Icon: LinkedInIcon },
@@ -19,6 +24,27 @@ const socials = [
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Soft opposing drift: the copy rides slower than the form card.
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
+        const pass = {
+          ease: "none" as const,
+          scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1 },
+        };
+        gsap.fromTo(".contact-copy", { y: 30 }, { y: -18, ...pass });
+        gsap.fromTo(".contact-card", { y: 62 }, { y: -28, ...pass });
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
 
   const copyEmail = async () => {
     try {
@@ -51,13 +77,13 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="field-brand section-pad relative overflow-hidden">
+    <section id="contact" ref={sectionRef} className="field-brand section-pad relative overflow-hidden">
       <div className="frame">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left: statement + channels */}
-          <div className="lg:col-span-7">
+          <div className="contact-copy lg:col-span-7">
             <Reveal>
-              <h2 className="display-face text-[clamp(48px,6.6vw,104px)] leading-[0.87]">
+              <h2 className="contact-title display-face text-[clamp(48px,6.6vw,104px)] leading-[0.87]">
                 Let&apos;s build something reliable.
               </h2>
             </Reveal>
@@ -115,7 +141,7 @@ export function Contact() {
           </div>
 
           {/* Right: message card */}
-          <Reveal className="lg:col-span-5" y={36} delay={0.1}>
+          <Reveal className="contact-card lg:col-span-5" y={36} delay={0.1}>
             <form
               onSubmit={handleSubmit}
               className="rounded-3xl bg-paper p-6 text-ink shadow-[0_36px_80px_-44px_rgba(24,7,2,0.55)] sm:p-8"
