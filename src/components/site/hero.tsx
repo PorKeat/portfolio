@@ -309,7 +309,7 @@ export function Hero() {
               {posterVisible && (
                 <>
                   <Image
-                    src="/character/hero-character.webp"
+                    src="/character/hero-character-masked.webp"
                     alt={HERO_ALT}
                     fill
                     priority

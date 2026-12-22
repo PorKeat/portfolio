@@ -58,6 +58,9 @@
     </clipPath>
   </defs>
 
+  <!-- nudged 12px right to sit centred on the face (nose/mouth axis ~628) -->
+  <g transform="translate(12 0)">
+
   <!-- cast shadow on skin / neck -->
   <path d="M 444,520 L 502,500 L 560,482 L 596,470 L 638,470 L 676,482 L 732,500 L 790,520 L 800,540 L 806,570 L 800,602 L 784,634 L 759,666 L 726,700 L 686,732 L 651,757 L 617,768 L 584,757 L 548,732 L 508,700 L 475,666 L 450,634 L 434,602 L 427,570 L 432,540 Z"
         fill="#1a0f0a" opacity="0.42" filter="url(#blur8)"/>
@@ -173,4 +176,5 @@
     <path d="M 603,476 L 617,470 L 631,476 L 626,490 L 617,493 L 608,490 Z" fill="#0C0D11" stroke="#06070A" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M 610,480.5 L 617,477 L 624,480.5 L 617,486 Z" fill="url(#accent)" filter="url(#glow)"/>
   </g>
+</g>
 </svg>

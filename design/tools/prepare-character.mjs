@@ -1,7 +1,7 @@
 // Rebuilds every hero character asset from the source portrait and vector mask:
-//   public/character/hero-character.webp       masked figure (poster / fallback)
-//   public/character/hero-character-face.webp  unmasked figure (revealed on hover)
-//   public/character/hero-mask-layer.webp      mask-only RGBA layer (lifts off in the 3D stage)
+//   public/character/hero-character-masked.webp  masked figure (poster / fallback)
+//   public/character/hero-character-face.webp    unmasked figure (revealed on hover)
+//   public/character/hero-mask.webp              mask-only RGBA layer (pixel-dissolves in 3D)
 // usage: node design/tools/prepare-character.mjs
 import { execFileSync } from "node:child_process";
 import { readFileSync, statSync, rmSync } from "node:fs";
@@ -43,16 +43,16 @@ rmSync(out("_preview_masked.jpg"), { force: true });
 const charDir = resolve(root, "public/character");
 const masked = await sharp(out("portrait-masked-clean2.png"))
   .webp({ quality: 88, alphaQuality: 95, effort: 6 })
-  .toFile(resolve(charDir, "hero-character.webp"));
+  .toFile(resolve(charDir, "hero-character-masked.webp"));
 const face = await sharp(out("portrait-face-clean.png"))
   .webp({ quality: 88, alphaQuality: 95, effort: 6 })
   .toFile(resolve(charDir, "hero-character-face.webp"));
 const maskLayer = await sharp(readFileSync(resolve(design, "mask/mask.svg")))
   .webp({ quality: 90, alphaQuality: 96, effort: 6 })
-  .toFile(resolve(charDir, "hero-mask-layer.webp"));
+  .toFile(resolve(charDir, "hero-mask.webp"));
 
 console.log(
-  `hero-character.webp ${masked.width}x${masked.height} ${kb(resolve(charDir, "hero-character.webp"))}` +
+  `hero-character-masked.webp ${masked.width}x${masked.height} ${kb(resolve(charDir, "hero-character-masked.webp"))}` +
     `\nhero-character-face.webp ${face.width}x${face.height} ${kb(resolve(charDir, "hero-character-face.webp"))}` +
-    `\nhero-mask-layer.webp ${maskLayer.width}x${maskLayer.height} ${kb(resolve(charDir, "hero-mask-layer.webp"))}`,
+    `\nhero-mask.webp ${maskLayer.width}x${maskLayer.height} ${kb(resolve(charDir, "hero-mask.webp"))}`,
 );

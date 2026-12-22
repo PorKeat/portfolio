@@ -32,7 +32,7 @@ const svg = `
   <rect x="0" y="0" width="12" height="${H}" fill="#ff4a1c"/>
 </svg>`;
 
-const character = readFileSync("public/character/hero-character.webp");
+const character = readFileSync("public/character/hero-character-masked.webp");
 const charMeta = await sharp(character).metadata();
 const charHeight = 606;
 const charWidth = Math.round((charMeta.width / charMeta.height) * charHeight);

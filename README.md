@@ -50,8 +50,8 @@ src/
   data/                projects.ts, site.ts, github.generated.json
   lib/                 utils (cn), scroll helpers
 public/
-  character/           hero-character.webp (masked, poster/fallback), hero-character-face.webp
-                       (unmasked face), hero-mask-layer.webp (mask-only RGBA layer)
+  character/           hero-character-masked.webp (poster/fallback), hero-character-face.webp
+                       (unmasked face), hero-mask.webp (mask-only RGBA layer)
   projects/            project media (webp, 1440×900)
   og.jpg               social preview
 design/                source assets & reproducible tools (not shipped)
@@ -75,9 +75,9 @@ scripts/
 2. **Mask.** `design/mask/mask.svg` is a hand-built vector half-face mask aligned to the illustration:
    faceted obsidian plates, vent slits, vermilion chevrons and a bridge badge. `compose.mjs`
    composites it over the cutout. `node design/tools/prepare-character.mjs` rebuilds everything:
-   - `hero-character.webp` — masked figure (poster / reduced-motion / CSS fallback)
+   - `hero-character-masked.webp` — masked figure (poster / reduced-motion / CSS fallback)
    - `hero-character-face.webp` — the same cutout without the mask
-   - `hero-mask-layer.webp` — mask-only RGBA at the same 1254×1254 canvas
+   - `hero-mask.webp` — mask-only RGBA at the same 1254×1254 canvas
 3. **Stage.** `src/components/site/hero-stage.tsx` renders the face texture on one plane and the
    mask layer on a second plane in front, plus the orbital halo, dots and ground shadow. The mask
    material is a custom **pixel-dissolve shader** (`MASK_FRAGMENT`): on hover (or tap / click /

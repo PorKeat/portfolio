@@ -156,7 +156,7 @@ function CharacterRig({
 
   const [faceSource, maskSource] = useTexture([
     "/character/hero-character-face.webp",
-    "/character/hero-mask-layer.webp",
+    "/character/hero-mask.webp",
   ]);
   const faceTexture = useMemo(() => configureTexture(faceSource), [faceSource]);
   const maskTexture = useMemo(() => configureRawTexture(maskSource), [maskSource]);
