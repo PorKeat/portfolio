@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL || "alexkgm2412@gmail.com";
+// Resend only allows a verified domain (or its shared onboarding@resend.dev for the
+// account owner). Display name carries the public inbox until sengporkeat.com is verified.
 const FROM_EMAIL =
-  process.env.CONTACT_FROM_EMAIL || "Seng Porkeat Portfolio <onboarding@resend.dev>";
+  process.env.CONTACT_FROM_EMAIL || '"Seng Porkeat (alexkgm2412@gmail.com)" <onboarding@resend.dev>';
 const RESEND_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails";
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 5;
