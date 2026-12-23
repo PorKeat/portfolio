@@ -209,7 +209,7 @@ export default function NotFound() {
                 </div>
               </div>
               <figcaption className="mt-3 flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.18em] text-paper/40">
-                <span>Fig. 404 — Mask override</span>
+                <span>Fig. 404 · Mask override</span>
                 <span className="transition-colors duration-300 group-hover:text-brand">
                   Hover to glitch
                 </span>

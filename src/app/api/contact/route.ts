@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     return fail("Please add a valid email address.");
   }
   if (message.length < 5 || message.length > 5000) {
-    return fail("Please write a slightly longer message (5–5000 characters).");
+    return fail("Please write a slightly longer message (5 to 5000 characters).");
   }
 
   const resendKey = process.env.RESEND_API_KEY?.trim();

@@ -336,7 +336,7 @@ export function Contact() {
                 >
                   <Check className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   <span>
-                    Message sent — it landed in my inbox
+                    Message sent. It landed in my inbox
                     {sentTo ? `, and I can reply to ${sentTo}` : ""}. Thanks for reaching out.
                   </span>
                 </p>

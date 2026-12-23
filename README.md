@@ -214,11 +214,12 @@ The nav has a visible trigger (icon-only on small screens); the palette is fully
 - Contact form: `POST /api/contact` validates name/email/message, drops honeypot/speedy submissions
   silently, rate-limits 5 requests per 10 minutes per IP, and sends via **Resend** to
   `alexkgm2412@gmail.com` (override with `CONTACT_TO_EMAIL`). Required env: `RESEND_API_KEY`.
-  Optional: `CONTACT_FROM_EMAIL` (defaults to `Seng Porkeat Portfolio <onboarding@resend.dev>`,
-  which Resend only delivers to the account owner's inbox — verify `sengporkeat.com` in Resend and
-  switch to `Seng Porkeat <contact@sengporkeat.com>` for any recipient) and `RESEND_API_URL` (for
-  local mock testing). Without the key the API answers 503 and the client shows a prefilled mailto
-  fallback; the email can also be copied in one click.
+  Production and Preview set `CONTACT_FROM_EMAIL="Seng Porkeat Portfolio <contact@autonomous-istad.com>"`
+  using the verified `autonomous-istad.com` domain in Resend; the code fallback is
+  `Seng Porkeat Portfolio <onboarding@resend.dev>` (owner inbox only). Optional `RESEND_API_URL`
+  for local mock testing. Without the key the API answers 503 and the client shows a prefilled
+  mailto fallback; the email can also be copied in one click. Live delivery was verified with real
+  test messages (API + UI success state, ~1.7s).
 
 ## SEO & sharing
 
