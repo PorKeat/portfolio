@@ -264,7 +264,9 @@ const SpotlightCard = ({
       wake();
     };
     const onScroll = () => {
-      if (pointer.active || state.presence > 0) wake();
+      // Only refresh an already-visible spotlight; scrolling past an idle card
+      // must never schedule rAF work (six cards used to wake on every scroll).
+      if (state.presence > 0.01) wake();
     };
 
     const observer = new IntersectionObserver(entries => {

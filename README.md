@@ -166,9 +166,12 @@ scripts/
   heading is never covered, artefact pieces cascade, incoming panels wipe in with clip-path + a
   slight rotationY/scale, and the rail steps jump straight to any step.
 - **Work:** filter buttons use a sliding pill with per-category counts; project cards enter as a
-  staggered wave (replayed on every filter change), browser frames tilt (~4°) with cursor glare and
-  their screenshots get scrubbed depth parallax; the case-study dialog crossfades in with a clipped
-  media reveal and cascading body lines, keeping previous/next buttons, `←`/`→` keys and a counter.
+  staggered wave (replayed on every filter change), browser frames tilt (~4°) with cursor glare;
+  the case-study dialog crossfades in with a clipped media reveal and cascading body lines, keeping
+  previous/next buttons, `←`/`→` keys and a counter. For smooth scrolling, the per-frame image
+  parallax was removed, `SpotlightCard` proximity is off (pointer spotlight only while inside a
+  card), `will-change` stays off the six frames and idle cards no longer wake on scroll — measured
+  ~16.6 ms average frames while scrolling Work.
 - **Toolbox:** language bars grow from zero, skill groups rise in a wave and their brand dots pop;
   the section keeps its opposing scrub drift.
 - **Contact:** ember glow blobs drift behind the orange field, social chips stagger in, the form
@@ -182,6 +185,9 @@ scripts/
   sign-off line shows the live Phnom Penh time + availability, and Elsewhere includes Download CV.
 - **Drawer + palette:** mobile drawer links cascade in, and the lazy command palette rows cascade in
   when it mounts; both honour reduced motion.
+- **Toasts:** sonner's `Toaster` is lazy-loaded and explicitly light-themed with paper background,
+  ink title, muted-ink description (opacity 1) and brand icon — previously the success description
+  rendered nearly white on the light toast.
 
 ### Command palette (`⌘K` / `Ctrl+K`)
 

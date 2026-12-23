@@ -924,3 +924,42 @@ body::after {
     animation: none !important;
   }
 }
+
+/* Toast readability: paper card, ink title, muted description (Sonner defaults
+   left the description nearly white on the light popover). */
+.cn-toast[data-sonner-toast] {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border: 1px solid rgba(13, 14, 17, 0.14) !important;
+  border-radius: 18px !important;
+  padding: 14px 16px !important;
+  gap: 10px !important;
+  box-shadow:
+    0 24px 54px -24px rgba(13, 14, 17, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+.cn-toast [data-title],
+.cn-toast .cn-toast-title {
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  letter-spacing: -0.01em;
+}
+.cn-toast [data-description],
+.cn-toast .cn-toast-desc {
+  color: var(--muted-ink) !important;
+  opacity: 1 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+.cn-toast [data-icon],
+.cn-toast .cn-toast-icon {
+  color: var(--brand-deep) !important;
+}
+.cn-toast[data-type="error"] [data-icon],
+.cn-toast[data-type="error"] .cn-toast-icon {
+  color: #b42318 !important;
+}
+.cn-toast[data-type="error"] {
+  border-color: rgba(180, 35, 24, 0.28) !important;
+}

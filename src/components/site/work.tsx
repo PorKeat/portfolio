@@ -84,7 +84,7 @@ function ProjectCard({
       intensity={0.14}
       softness={0.78}
       borderGlow={0.4}
-      proximity={120}
+      proximity={0}
       smoothing={0.25}
       style={cardStyle}
       className="!p-5 sm:!p-7 lg:!p-9"
@@ -102,7 +102,7 @@ function ProjectCard({
               ref={frameRef}
               onPointerMove={handleFrameMove}
               onPointerLeave={handleFrameLeave}
-              className="browser-frame relative will-change-transform"
+              className="browser-frame relative"
             >
               <span
                 ref={glareRef}
@@ -132,7 +132,7 @@ function ProjectCard({
                   alt={project.imageAlt}
                   fill
                   sizes="(min-width: 1024px) 56vw, 92vw"
-                  className="work-shot object-cover object-top"
+                  className="work-cover object-cover object-top"
                 />
                 <span
                   className="pointer-events-none absolute inset-0 bg-[#05060a]/0 transition-colors duration-500 group-hover:bg-[#05060a]/20"
@@ -283,8 +283,9 @@ export function Work() {
     };
   }, [filter]);
 
-  // Opposing drift on the section heading vs. the intro column + scrubbed
-  // depth inside every project frame.
+  // Opposing drift on the section heading vs. the intro column.
+  // Heavy per-frame image parallax lives on the GPU via CSS only; scroll scrub
+  // here is limited to the two heading text nodes so Work stays smooth.
   useGSAP(
     () => {
       const section = sectionRef.current;
@@ -296,28 +297,8 @@ export function Work() {
         ease: "none" as const,
         scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: 1 },
       };
-      gsap.fromTo(".work-title", { y: 36 }, { y: -36, ...pass });
-      gsap.fromTo(".work-lead", { y: 64 }, { y: -18, ...pass });
-
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px)", () => {
-        const shots = gsap.utils.toArray<HTMLElement>(".work-shot");
-        shots.forEach((img) => {
-          const frame = img.closest(".browser-frame");
-          if (!frame) return;
-          gsap.fromTo(
-            img,
-            { yPercent: -3, scale: 1.07 },
-            {
-              yPercent: 3,
-              scale: 1.03,
-              ease: "none",
-              scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: 1 },
-            },
-          );
-        });
-      });
-      return () => mm.revert();
+      gsap.fromTo(".work-title", { y: 24 }, { y: -24, ...pass });
+      gsap.fromTo(".work-lead", { y: 42 }, { y: -12, ...pass });
     },
     { scope: sectionRef },
   );
@@ -334,14 +315,13 @@ export function Work() {
       firstCardPass.current = false;
       gsap.fromTo(
         cards,
-        { y: 48, autoAlpha: 0, scale: 0.985 },
+        { y: 30, autoAlpha: 0 },
         {
           y: 0,
           autoAlpha: 1,
-          scale: 1,
-          duration: 0.95,
+          duration: 0.82,
           ease: "expo.out",
-          stagger: 0.09,
+          stagger: 0.075,
           ...(firstPass
             ? { scrollTrigger: { trigger: grid, start: "top 88%", once: true } }
             : { delay: 0.04 }),
